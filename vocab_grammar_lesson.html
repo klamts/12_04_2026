@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📚 Vocabulary & Grammar Explorer</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fdf6ee;
+  --bg2:#fff8f0;
+  --card:#ffffff;
+  --border:#f0d9c0;
+  --accent1:#e07b39;
+  --accent2:#d45d2b;
+  --teal:#2a9d8f;
+  --teal2:#21867a;
+  --yellow:#f4a261;
+  --green:#57cc99;
+  --green2:#38b67a;
+  --red:#e63946;
+  --blue:#4361ee;
+  --blue2:#3451d1;
+  --purple:#7b5ea7;
+  --text:#2d2013;
+  --text2:#5a3e28;
+  --muted:#9a7a5e;
+  --shadow:0 4px 24px rgba(180,100,40,0.10);
+  --shadow2:0 8px 32px rgba(180,100,40,0.18);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Quicksand',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* DECORATIVE BG */
+.page-bg{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse at 10% 20%, #ffe0b240 0%, transparent 50%),
+             radial-gradient(ellipse at 90% 80%, #b2dfdb30 0%, transparent 50%),
+             radial-gradient(ellipse at 50% 50%, #fff3e020 0%, transparent 70%);
+}
+.leaf{position:fixed;font-size:1.5rem;opacity:0.06;pointer-events:none;animation:sway 6s ease-in-out infinite;}
+@keyframes sway{0%,100%{transform:rotate(-8deg);}50%{transform:rotate(8deg);}}
+
+/* HEADER */
+.header{
+  position:relative;z-index:10;
+  background:linear-gradient(135deg,#e07b39,#d45d2b,#c94b18);
+  padding:28px 20px 22px;
+  text-align:center;
+  box-shadow:0 4px 20px rgba(200,80,30,0.3);
+}
+.header h1{
+  font-family:'Baloo 2',cursive;
+  font-size:clamp(1.6rem,4vw,2.4rem);
+  color:#fff;
+  text-shadow:0 2px 8px rgba(0,0,0,0.2);
+  letter-spacing:0.5px;
+}
+.header .sub{color:#ffe0c8;font-size:0.95rem;margin-top:4px;font-weight:600;}
+
+/* TABS */
+.tabs-bar{
+  position:sticky;top:0;z-index:100;
+  background:#fff;
+  border-bottom:3px solid var(--border);
+  display:flex;gap:0;overflow-x:auto;
+  scrollbar-width:none;
+  box-shadow:0 2px 12px rgba(0,0,0,0.07);
+}
+.tabs-bar::-webkit-scrollbar{display:none;}
+.tab-btn{
+  flex-shrink:0;
+  padding:13px 16px;
+  font-family:'Baloo 2',cursive;
+  font-size:0.82rem;font-weight:700;
+  color:var(--muted);
+  background:transparent;
+  border:none;border-bottom:3px solid transparent;
+  margin-bottom:-3px;
+  cursor:pointer;transition:all .25s;white-space:nowrap;
+}
+.tab-btn:hover{color:var(--accent1);}
+.tab-btn.active{color:var(--accent1);border-bottom-color:var(--accent1);}
+
+/* CONTENT */
+.content{position:relative;z-index:5;max-width:860px;margin:0 auto;padding:24px 16px 70px;}
+.tab-panel{display:none;animation:fadeIn .3s ease;}
+.tab-panel.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+/* VN TOGGLE */
+.vn-bar{display:flex;justify-content:flex-end;margin-bottom:14px;}
+.vn-btn{
+  background:#fff;border:2px solid var(--teal);
+  color:var(--teal);padding:7px 16px;border-radius:20px;
+  font-family:'Quicksand',sans-serif;font-weight:700;font-size:0.83rem;
+  cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px;
+}
+.vn-btn:hover,.vn-btn.on{background:var(--teal);color:#fff;}
+.vn{display:none;color:#2a7a6e;font-size:0.88rem;font-style:italic;margin-top:3px;font-weight:600;}
+.show-vn .vn{display:block;}
+
+/* SECTION TITLE */
+.sec-title{
+  font-family:'Baloo 2',cursive;
+  font-size:1.5rem;color:var(--accent1);
+  margin-bottom:16px;
+  display:flex;align-items:center;gap:10px;
+}
+.sec-title::after{
+  content:'';flex:1;height:2px;
+  background:linear-gradient(90deg,var(--yellow),transparent);
+  border-radius:2px;
+}
+
+/* WORD CARD */
+.word-card{
+  background:var(--card);
+  border:2px solid var(--border);
+  border-radius:20px;padding:20px 22px;
+  margin-bottom:18px;
+  box-shadow:var(--shadow);
+  transition:transform .2s,box-shadow .2s;
+}
+.word-card:hover{transform:translateY(-3px);box-shadow:var(--shadow2);}
+.word-header{display:flex;align-items:center;gap:14px;margin-bottom:12px;}
+.word-emoji{font-size:2.2rem;}
+.word-title{
+  font-family:'Baloo 2',cursive;
+  font-size:1.5rem;color:var(--accent1);
+  display:flex;align-items:center;gap:10px;
+}
+.word-pos{
+  font-size:0.75rem;font-weight:700;
+  background:#fff3e0;color:#bf6020;
+  border:1.5px solid #f0c080;
+  padding:2px 10px;border-radius:10px;
+  text-transform:uppercase;
+}
+.word-meaning{
+  background:linear-gradient(135deg,#fff8f0,#fff3e0);
+  border-left:4px solid var(--accent1);
+  border-radius:0 12px 12px 0;
+  padding:10px 14px;margin-bottom:12px;
+  font-size:1rem;font-weight:700;
+}
+.word-meaning .en{color:var(--text);}
+.word-meaning .vn{color:var(--teal2);}
+
+/* EXAMPLE ROWS */
+.ex-list{display:flex;flex-direction:column;gap:8px;}
+.ex-row{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:10px 12px;border-radius:12px;
+  background:#f9f4ef;border:1.5px solid #edddc8;
+}
+.ex-row:hover{background:#fff3e0;}
+.ex-num{
+  flex-shrink:0;width:26px;height:26px;
+  background:var(--accent1);color:#fff;
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:0.75rem;font-weight:800;margin-top:1px;
+}
+.ex-body{flex:1;}
+.ex-en{font-size:0.97rem;font-weight:700;color:var(--text);line-height:1.5;}
+.ex-vn{font-size:0.87rem;color:var(--teal2);font-style:italic;margin-top:2px;display:none;}
+.show-vn .ex-vn{display:block;}
+.ex-note{font-size:0.8rem;color:var(--purple);font-weight:700;margin-top:3px;}
+
+/* AUDIO BTN */
+.audio-btn{
+  flex-shrink:0;width:34px;height:34px;
+  background:#fff3e0;border:2px solid var(--yellow);
+  color:var(--accent1);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:0.95rem;transition:all .2s;
+}
+.audio-btn:hover{background:var(--yellow);color:#fff;transform:scale(1.1);}
+.audio-btn.playing{background:var(--accent1);color:#fff;border-color:var(--accent1);animation:pulse .7s infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.12);}}
+
+/* GRAMMAR BOX */
+.gram-box{
+  background:linear-gradient(135deg,#e8f8f5,#d1f2eb);
+  border:2px solid #a8dfd5;
+  border-radius:18px;padding:18px 20px;
+  margin-bottom:16px;
+}
+.gram-box h3{
+  font-family:'Baloo 2',cursive;
+  color:var(--teal2);font-size:1.15rem;margin-bottom:12px;
+  display:flex;align-items:center;gap:8px;
+}
+.formula-row{
+  background:#fff;border-radius:10px;
+  padding:10px 14px;margin-bottom:8px;
+  font-size:0.97rem;font-weight:700;
+  border-left:4px solid var(--teal);
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.hl-key{color:var(--accent1);font-weight:800;}
+.hl-green{color:var(--green2);font-weight:800;}
+.hl-blue{color:var(--blue2);font-weight:800;}
+.hl-red{color:var(--red);font-weight:800;}
+.hl-purple{color:var(--purple);font-weight:800;}
+
+/* USAGE CHIP */
+.chip{
+  display:inline-block;padding:3px 12px;border-radius:20px;
+  font-size:0.78rem;font-weight:700;margin:2px;
+}
+.chip-count{background:#e8f8f5;color:var(--teal2);border:1.5px solid #a8dfd5;}
+.chip-uncount{background:#fff3e0;color:#c05000;border:1.5px solid #f0c080;}
+.chip-pos{background:#e8f9f0;color:#27855e;border:1.5px solid #a8dfc0;}
+.chip-neg{background:#fdecea;color:#c0392b;border:1.5px solid #f5a9a9;}
+
+/* COMPARISON TABLE */
+.comp-table{width:100%;border-collapse:collapse;margin:12px 0;border-radius:14px;overflow:hidden;box-shadow:var(--shadow);}
+.comp-table th{background:var(--accent1);color:#fff;padding:10px 14px;font-family:'Baloo 2',cursive;font-size:0.92rem;text-align:left;}
+.comp-table td{padding:10px 14px;font-size:0.9rem;border-bottom:1.5px solid var(--border);background:#fff;font-weight:600;}
+.comp-table tr:last-child td{border-bottom:none;}
+.comp-table tr:nth-child(even) td{background:#fdf6ee;}
+.comp-table .kw{color:var(--accent1);font-weight:800;}
+
+/* SOME/ANY TABLE */
+.sa-table{width:100%;border-collapse:collapse;border-radius:14px;overflow:hidden;box-shadow:var(--shadow);margin:12px 0;}
+.sa-table th{padding:10px 14px;font-family:'Baloo 2',cursive;font-size:0.9rem;text-align:center;}
+.sa-table th:first-child{background:var(--teal);color:#fff;}
+.sa-table th:nth-child(2){background:#e8f8f5;color:var(--teal2);}
+.sa-table th:nth-child(3){background:#fff3e0;color:var(--accent2);}
+.sa-table td{padding:9px 14px;font-size:0.88rem;border-bottom:1.5px solid var(--border);background:#fff;font-weight:600;text-align:center;}
+.sa-table tr:last-child td{border-bottom:none;}
+.sa-table tr:nth-child(even) td{background:#fdf9f5;}
+
+/* DIALOGUE */
+.dia-block{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+.dia-row{display:flex;align-items:flex-end;gap:10px;}
+.dia-row.right{flex-direction:row-reverse;}
+.dia-bubble{
+  max-width:78%;padding:12px 16px;
+  border-radius:18px;font-size:0.95rem;line-height:1.5;font-weight:600;
+}
+.dia-a{
+  background:linear-gradient(135deg,#e8f8f5,#d0f0e8);
+  border:1.5px solid #a8dfd5;border-bottom-left-radius:4px;
+}
+.dia-b{
+  background:linear-gradient(135deg,#fff3e0,#ffe0b2);
+  border:1.5px solid #f0c888;border-bottom-right-radius:4px;
+}
+.dia-label{font-size:0.72rem;font-weight:800;margin-bottom:4px;}
+.dia-a .dia-label{color:var(--teal2);}
+.dia-b .dia-label{color:var(--accent2);}
+.dia-vn{font-size:0.82rem;color:var(--teal2);font-style:italic;margin-top:3px;display:none;}
+.show-vn .dia-vn{display:block;}
+
+/* SUMMARY / HARVEST BOX */
+.harvest-box{
+  background:linear-gradient(135deg,#fffde7,#fff9c4);
+  border:2.5px solid #f9ca24;
+  border-radius:20px;padding:20px 22px;
+  margin-top:22px;
+  box-shadow:0 4px 20px rgba(249,202,36,0.2);
+}
+.harvest-box h3{
+  font-family:'Baloo 2',cursive;
+  color:#c17900;font-size:1.2rem;
+  margin-bottom:14px;display:flex;align-items:center;gap:8px;
+}
+.harvest-item{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:8px 0;border-bottom:1.5px dashed #f0e080;
+  font-size:0.92rem;
+}
+.harvest-item:last-child{border-bottom:none;}
+.harvest-icon{font-size:1.2rem;flex-shrink:0;}
+.harvest-text{line-height:1.5;}
+.harvest-text .hk{color:var(--accent1);font-weight:800;}
+
+/* SENTENCE PRACTICE */
+.sent-practice{
+  background:var(--card);border:2px solid var(--border);
+  border-radius:16px;padding:16px 18px;margin-bottom:12px;
+  display:flex;align-items:center;gap:12px;
+}
+.sent-text{flex:1;font-size:0.97rem;font-weight:700;line-height:1.6;}
+.sent-tag{
+  flex-shrink:0;padding:3px 10px;border-radius:20px;
+  font-size:0.75rem;font-weight:800;
+}
+.tag-pos{background:#e8f9f0;color:#27855e;border:1.5px solid #a8dfc0;}
+.tag-neg{background:#fdecea;color:#c0392b;border:1.5px solid #f5a9a9;}
+
+/* FILL BLANK */
+.blank{
+  display:inline-block;min-width:70px;
+  border-bottom:2.5px solid var(--accent1);
+  padding:1px 6px;margin:0 3px;
+  color:var(--accent1);font-weight:700;
+  background:#fff8f0;border-radius:4px 4px 0 0;
+}
+
+/* QUIZ SECTION */
+.quiz-q{
+  background:var(--card);border:2px solid var(--border);
+  border-radius:14px;padding:14px 18px;margin-bottom:12px;
+}
+.quiz-q .qtext{font-size:0.97rem;font-weight:700;margin-bottom:10px;color:var(--text);}
+.quiz-opts{display:flex;flex-wrap:wrap;gap:8px;}
+.quiz-opt{
+  padding:8px 18px;border-radius:20px;
+  font-weight:700;font-size:0.88rem;
+  border:2px solid var(--border);
+  background:#fff;color:var(--text2);
+  cursor:pointer;transition:all .2s;
+}
+.quiz-opt:hover{border-color:var(--accent1);background:#fff3e0;}
+.quiz-opt.correct{background:#e8f9f0;border-color:var(--green2);color:var(--green2);}
+.quiz-opt.wrong{background:#fdecea;border-color:var(--red);color:var(--red);}
+.quiz-feedback{margin-top:8px;font-size:0.88rem;font-weight:700;min-height:20px;}
+.quiz-feedback.ok{color:var(--green2);}
+.quiz-feedback.no{color:var(--red);}
+</style>
+</head>
+<body>
+<div class="page-bg"></div>
+<span class="leaf" style="top:5%;left:2%;animation-delay:0s;">🍃</span>
+<span class="leaf" style="top:15%;right:3%;animation-delay:2s;">🌿</span>
+<span class="leaf" style="top:60%;left:1%;animation-delay:4s;">🍀</span>
+<span class="leaf" style="bottom:10%;right:2%;animation-delay:1s;">🌱</span>
+
+<!-- HEADER -->
+<div class="header">
+  <h1>📚 Vocabulary & Grammar Explorer</h1>
+  <div class="sub">Từ vựng • Ngữ pháp • Ví dụ thực tế</div>
+</div>
+
+<!-- TABS -->
+<div class="tabs-bar">
+  <button class="tab-btn active" onclick="goTab('t1')">🔤 Vocabulary</button>
+  <button class="tab-btn" onclick="goTab('t2')">⚖️ Enough/Too</button>
+  <button class="tab-btn" onclick="goTab('t3')">🏃 Habits</button>
+  <button class="tab-btn" onclick="goTab('t4')">🔢 Some/Any</button>
+  <button class="tab-btn" onclick="goTab('t5')">💬 Dialogue</button>
+  <button class="tab-btn" onclick="goTab('t6')">🧪 Quiz</button>
+</div>
+
+<div class="content">
+
+<!-- ===== TAB 1: VOCABULARY ===== -->
+<div class="tab-panel active" id="t1">
+  <div class="vn-bar"><button class="vn-btn" onclick="toggleVN(this,'t1')">🇻🇳 Tiếng Việt</button></div>
+  <div class="sec-title">🔤 Vocabulary — 3 Key Words</div>
+
+  <!-- HAPPEN -->
+  <div class="word-card">
+    <div class="word-header">
+      <div class="word-emoji">⚡</div>
+      <div>
+        <div class="word-title">happen <span class="word-pos">verb</span></div>
+        <button class="audio-btn" onclick="speak('happen',this)">🔊</button>
+      </div>
+    </div>
+    <div class="word-meaning">
+      <div class="en">= to take place; to occur (something comes to pass)</div>
+      <div class="vn">= xảy ra, diễn ra (một sự việc nào đó xảy đến)</div>
+    </div>
+    <div class="ex-list">
+      <div class="ex-row">
+        <div class="ex-num">1</div>
+        <div class="ex-body">
+          <div class="ex-en"><span class="hl-key">What will happen</span> if there is a big oil spill?</div>
+          <div class="ex-vn">Chuyện gì sẽ xảy ra nếu có sự cố tràn dầu lớn?</div>
+          <div class="ex-note">💡 happen = xảy ra → dùng trong câu hỏi về tương lai</div>
+        </div>
+        <button class="audio-btn" onclick="speak('What will happen if there is a big oil spill?',this)">🔊</button>
+      </div>
+      <div class="ex-row">
+        <div class="ex-num">2</div>
+        <div class="ex-body">
+          <div class="ex-en">What <span class="hl-key">happened</span> to the fish?</div>
+          <div class="ex-vn">Chuyện gì đã xảy ra với những con cá?</div>
+          <div class="ex-note">💡 happened = đã xảy ra (quá khứ)</div>
+        </div>
+        <button class="audio-btn" onclick="speak('What happened to the fish?',this)">🔊</button>
+      </div>
+      <div class="ex-row">
+        <div class="ex-num">3</div>
+        <div class="ex-body">
+          <div class="ex-en">What will <span class="hl-key">happen</span> if overfishing <span class="hl-key">happens</span> for a long time?</div>
+          <div class="ex-vn">Chuyện gì sẽ xảy ra nếu đánh bắt quá mức diễn ra lâu dài?</div>
+          <div class="ex-note">💡 Cả hai dùng "happen" nhưng thì khác nhau</div>
+        </div>
+        <button class="audio-btn" onclick="speak('What will happen if overfishing happens for a long time?',this)">🔊</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AFFECTS -->
+  <div class="word-card">
+    <div class="word-header">
+      <div class="word-emoji">💥</div>
+      <div>
+        <div class="word-title">affect <span class="word-pos">verb</span> / affects</div>
+        <button class="audio-btn" onclick="speak('affect, affects',this)">🔊</button>
+      </div>
+    </div>
+    <div class="word-meaning">
+      <div class="en">= to have an influence on something; to cause a change in something</div>
+      <div class="vn">= ảnh hưởng đến, tác động đến (làm thay đổi điều gì đó)</div>
+    </div>
+    <div class="gram-box" style="margin-bottom:12px;">
+      <h3>⚠️ Affect vs Effect</h3>
+      <div class="formula-row"><span class="hl-key">affect</span> = verb (động từ) → "Pollution <span class="hl-key">affects</span> fish."</div>
+      <div class="formula-row"><span class="hl-blue">effect</span> = noun (danh từ) → "Pollution has a bad <span class="hl-blue">effect</span>."</div>
+    </div>
+    <div class="ex-list">
+      <div class="ex-row">
+        <div class="ex-num">1</div>
+        <div class="ex-body">
+          <div class="ex-en">Oil pollution <span class="hl-key">affects</span> the sunlit zone of the ocean.</div>
+          <div class="ex-vn">Ô nhiễm dầu ảnh hưởng đến vùng ánh sáng của đại dương.</div>
+          <div class="ex-note">💡 affects = tác động đến (hiện tại đơn, S số ít)</div>
+        </div>
+        <button class="audio-btn" onclick="speak('Oil pollution affects the sunlit zone of the ocean.',this)">🔊</button>
+      </div>
+      <div class="ex-row">
+        <div class="ex-num">2</div>
+        <div class="ex-body">
+          <div class="ex-en">Pollution <span class="hl-key">affects</span> oxygen levels in the midnight zone.</div>
+          <div class="ex-vn">Ô nhiễm ảnh hưởng đến nồng độ oxy ở vùng tối.</div>
+        </div>
+        <button class="audio-btn" onclick="speak('Pollution affects oxygen levels in the midnight zone.',this)">🔊</button>
+      </div>
+      <div class="ex-row">
+        <div class="ex-num">3</div>
+        <div class="ex-body">
+          <div class="ex-en">Stress <span class="hl-key">affects</span> your health.</div>
+          <div class="ex-vn">Căng thẳng ảnh hưởng đến sức khỏe của bạn.</div>
+        </div>
+        <button class="audio-btn" onclick="speak('Stress affects your health.',this)">🔊</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POLLUTE -->
+  <div class="word-card">
+    <div class="word-header">
+      <div class="word-emoji">🏭</div>
+      <div>
+        <div class="word-title">pollute <span class="word-pos">verb</span> / polluted / pollution</div>
+        <button class="audio-btn" onclick="speak('pollute, polluted, pollution',this)">🔊</button>
+      </div>
+    </div>
+    <div class="word-meaning">
+      <div class="en">= to make (air, water, land) dirty and harmful with chemicals or waste</div>
+      <div class="vn">= gây ô nhiễm, làm bẩn (không khí, nước, đất) bằng hóa chất hoặc rác thải</div>
+    </div>
+    <div class="gram-box" style="margin-bottom:12px;">
+      <h3>🔗 Word Family — Họ từ</h3>
+      <div class="formula-row"><span class="hl-key">pollute</span> = verb → Factories <span class="hl-key">pollute</span> the river.</div>
+      <div class="formula-row"><span class="hl-blue">polluted</span> = adjective → The water is <span class="hl-blue">polluted</span>.</div>
+      <div class="formula-row"><span class="hl-green">pollution</span> = noun → <span class="hl-green">Pollution</span> kills fish.</div>
+    </div>
+    <div class="ex-list">
+      <div class="ex-row">
+        <div class="ex-num">1</div>
+        <div class="ex-body">
+          <div class="ex-en">The water will become <span class="hl-key">polluted</span> if there is an oil spill.</div>
+          <div class="ex-vn">Nước sẽ bị ô nhiễm nếu có sự cố tràn dầu.</div>
+        </div>
+        <button class="audio-btn" onclick="speak('The water will become polluted if there is an oil spill.',this)">🔊</button>
+      </div>
+      <div class="ex-row">
+        <div class="ex-num">2</div>
+        <div class="ex-body">
+          <div class="ex-en">Cars and factories <span class="hl-key">pollute</span> the air.</div>
+          <div class="ex-vn">Ô tô và nhà máy gây ô nhiễm không khí.</div>
+        </div>
+        <button class="audio-btn" onclick="speak('Cars and factories pollute the air.',this)">🔊</button>
+      </div>
+      <div class="ex-row">
+        <div class="ex-num">3</div>
+        <div class="ex-body">
+          <div class="ex-en">Air <span class="hl-green">pollution</span> <span class="hl-key">affects</span> our health.</div>
+          <div class="ex-vn">Ô nhiễm không khí ảnh hưởng đến sức khỏe chúng ta.</div>
+          <div class="ex-note">💡 Dùng cả hai từ: pollution + affects</div>
+        </div>
+        <button class="audio-btn" onclick="speak('Air pollution affects our health.',this)">🔊</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HARVEST BOX 1 -->
+  <div class="harvest-box">
+    <h3>🌾 Ghi chú kiến thức thu hoạch — Tab 1</h3>
+    <div class="harvest-item"><div class="harvest-icon">⚡</div><div class="harvest-text"><span class="hk">happen</span> (v) = xảy ra → What will <span class="hk">happen</span>? / What <span class="hk">happened</span>?</div></div>
+    <div class="harvest-item"><div class="harvest-icon">💥</div><div class="harvest-text"><span class="hk">affect</span> (v) = ảnh hưởng → Pollution <span class="hk">affects</span> fish. ≠ <span class="hk">effect</span> (n)</div></div>
+    <div class="harvest-item"><div class="harvest-icon">🏭</div><div class="harvest-text"><span class="hk">pollute</span> (v) → <span class="hk">polluted</span> (adj) → <span class="hk">pollution</span> (n)</div></div>
+    <div class="harvest-item"><div class="harvest-icon">💡</div><div class="harvest-text">Pollution <span class="hk">affects</span> the ocean → Animals will die → Ecosystem will be <span class="hk">polluted</span></div></div>
+  </div>
+</div>
+
+<!-- ===== TAB 2: ENOUGH / TOO MANY / TOO MUCH ===== -->
+<div class="tab-panel" id="t2">
+  <div class="vn-bar"><button class="vn-btn" onclick="toggleVN(this,'t2')">🇻🇳 Tiếng Việt</button></div>
+  <div class="sec-title">⚖️ Enough · Too Many · Too Much</div>
+
+  <!-- ENOUGH -->
+  <div class="word-card">
+    <div class="word-header">
+      <div class="word-emoji">✅</div>
+      <div>
+        <div class="word-title">enough <span class="word-pos">adj/adv</span></div>
+        <button class="audio-btn" onclick="speak('enough',this)">🔊</button>
+      </div>
+    </div>
+    <div class="word-meaning">
+      <div class="en">= as much/many as needed — the right amount</div>
+      <div class="vn">= đủ — vừa đủ lượng cần thiết (không quá ít, không quá nhiều)</div>
+    </div>
+    <div class="gram-box" style="margin-bottom:12px;">
+      <h3>📐 Structure / Cấu trúc</h3>
+      <div class="formula-row"><span class="hl-key">enough</span> + noun → I have <span class="hl-key">enough</span> food.</div>
+      <div class="formula-row">adj + <span class="hl-key">enough</span> → She is strong <span class="hl-key">enough</span>.</div>
+      <div class="formula-row"><span class="hl-red">not + enough</span> → We won't have <span class="hl-red">enough</span> oxygen.</div>
+    </div>
+    <div class="ex-list">
+      <div class="ex-row">
+        <div class="ex-num">1</div>
+        <div class="ex-body">
+          <div class="ex-en">The animals won't have <span class="hl-key">enough</span> oxygen.</div>
+          <div class="ex-vn">Các loài động vật sẽ không có đủ oxy.</div>
+        </div>
+        <button class="audio-btn" onclick="speak('The animals won\'t have enough oxygen.',this)">🔊</button>
+      </div>
+      <div class="ex-row">
+        <div class="ex-num">2</div>
+        <div class="ex-body">
+          <div class="ex-en">We won't have <span class="hl-key">enough</span> water in the future.</div>
+          <div class="ex-vn">Chúng ta sẽ không có đủ nước trong tương lai.</div>
+        </div>
+        <button class="audio-btn" onclick="speak('We won\'t have enough water in the future.',this)">🔊</button>
+      </div>
+      <div class="ex-row">
+        <div class="ex-num">3</div>
+        <div class="ex-body">
+          <div class="ex-en">Do we have <span class="hl-key">enough</span> food for everyone?</div>
+          <div class="ex-vn">Chúng ta có đủ thức ăn cho mọi người không?</div>
+        </div>
+        <button class="audio-btn" onclick="speak('Do we have enough food for everyone?',this)">🔊</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOO MANY / TOO MUCH -->
+  <div class="word-card">
+    <div class="word-header">
+      <div class="word-emoji">😱</div>
+      <div>
+        <div class="word-title">too many / too much <span class="word-pos">quantifier</span></div>
+        <button class="audio-btn" onclick="speak('too many, too much',this)">🔊</button>
+      </div>
+    </div>
+    <div class="word-meaning">
+      <div class="en">= more than needed — a problem! (negative meaning)</div>
+      <div class="vn">= quá nhiều — có vấn đề! (mang nghĩa tiêu cực, quá mức cần thiết)</div>
+    </div>
+    <table class="comp-table">
+      <tr><th>Word</th><th>Use with</th><th>Example</th><th>Tiếng Việt</th></tr>
+      <tr>
+        <td><span class="kw">too many</span></td>
+        <td><span class="chip chip-count">countable noun</span><br>danh từ đếm được</td>
+        <td>too many <strong>fish</strong> are caught</td>
+        <td>quá nhiều con cá</td>
+      </tr>
+      <tr>
+        <td><span class="kw">too much</span></td>
+        <td><span class="chip chip-uncount">uncountable noun</span><br>danh từ không đếm được</td>
+        <td>too much <strong>plastic</strong> in the ocean</td>
+        <td>quá nhiều nhựa</td>
+      </tr>
+    </table>
+    <div class="ex-list">
+      <div class="ex-row">
+        <div class="ex-num">1</div>
+        <div class="ex-body">
+          <div class="ex-en">There is <span class="hl-red">too much</span> garbage in the ocean.</div>
+          <div class="ex-vn">Có quá nhiều rác trong đại dương.</div>
+          <div class="ex-note">💡 garbage = không đếm được → too much</div>
+        </div>
+        <button class="audio-btn" onclick="speak('There is too much garbage in the ocean.',this)">🔊</button>
+      </div>
+      <div class="ex-row">
+        <div class="ex-num">2</div>
+        <div class="ex-body">
+          <div class="ex-en">They catch <span class="hl-red">too many</span> fish every year.</div>
+          <div class="ex-vn">Họ bắt quá nhiều cá mỗi năm.</div>
+          <div class="ex-note">💡 fish = đếm được → too many</div>
+        </div>
+        <button class="audio-btn" onclick="speak('They catch too many fish every year.',this)">🔊</button>
+      </div>
+      <div class="ex-row">
+        <div class="ex-num">3</div>
+        <div class="ex-body">
+          <div class="ex-en">I drink <span class="hl-red">too much</span> soda — it's not healthy.</div>
+          <div class="ex-vn">Tôi uống quá nhiều nước ngọt — không tốt cho sức khỏe.</div>
+        </div>
+        <button class="audio-btn" onclick="speak('I drink too much soda. It\'s not healthy.',this)">🔊</button>
+      </div>
+      <div class="ex-row">
+        <div class="ex-num">4</div>
+        <div class="ex-body">
+          <div class="ex-en">There are <span class="hl-red">too many</span> people in the city.</div>
+          <div class="ex-vn">Có quá nhiều người trong thành phố.</div>
+        </div>
+        <button class="audio-btn" onclick="speak('There are too many people in the city.',this)">🔊</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OCEAN SENTENCE -->
+  <div class="word-card" style="border-color:#a8dfd5;">
+    <div class="word-header">
+      <div class="word-emoji">🌊</div>
+      <div style="flex:1">
+        <div class="word-title" style="font-size:1.1rem;">Ocean Sentence Practice</div>
+      </div>
+    </div>
+    <div class="ex-list">
+      <div class="ex-row">
+        <div class="ex-num">🐟</div>
+        <div class="ex-body">
+          <div class="ex-en">The animals will / <span class="hl-red">won't</span> have <span class="hl-key">enough</span> oxygen.</div>
+          <div class="ex-vn">Các loài động vật sẽ / sẽ không có đủ oxy.</div>
+        </div>
+        <button class="audio-btn" onclick="speak("The animals won't have enough oxygen.",this)">🔊</button>
+      </div>
+      <div class="ex-row">
+        <div class="ex-num">🗑️</div>
+        <div class="ex-body">
+          <div class="ex-en">There is <span class="hl-red">too much</span> oil in the ocean.</div>
+          <div class="ex-vn">Có quá nhiều dầu trong đại dương.</div>
+        </div>
+        <button class="audio-btn" onclick="speak('There is too much oil in the ocean.',this)">🔊</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="harvest-box">
+    <h3>🌾 Ghi chú kiến thức thu hoạch — Tab 2</h3>
+    <div class="harvest-item"><div class="harvest-icon">✅</div><div class="harvest-text"><span class="hk">enough</span> = đủ → won't have <span class="hk">enough</span> oxygen / food / water</div></div>
+    <div class="harvest-item"><div class="harvest-icon">🔢</div><div class="harvest-text"><span class="hk">too many</span> + danh từ đếm được: too many <span class="hk">fish</span>, too many <span class="hk">people</span></div></div>
+    <div class="harvest-item"><div class="harvest-icon">💧</div><div class="harvest-text"><span class="hk">too much</span> + danh từ không đếm được: too much <span class="hk">water</span>, too much <span class="hk">garbage</span>, too much <span class="hk">soda</span></div></div>
+    <div class="harvest-item"><div class="harvest-icon">⚠️</div><div class="harvest-text">both <span class="hk">too many / too much</span> = negative → there's a problem!</div></div>
+  </div>
+</div>
+
+<!-- ===== TAB 3: HABITS (I drink/don't drink) ===== -->
+<div class="tab-panel" id="t3">
+  <div class="vn-bar"><button class="vn-btn" onclick="toggleVN(this,'t3')">🇻🇳 Tiếng Việt</button></div>
+  <div class="sec-title">🏃 Habits — I drink / don't drink</div>
+
+  <div class="gram-box">
+    <h3>📐 Structure — Healthy Habits</h3>
+    <div class="formula-row"><span class="hl-green">I + V</span> → I <span class="hl-green">drink</span> water. (Tôi uống nước.)</div>
+    <div class="formula-row"><span class="hl-red">I + don't + V</span> → I <span class="hl-red">don't drink</span> soda. (Tôi không uống nước ngọt.)</div>
+    <div class="vn" style="display:block; margin-top:8px; font-size:0.88rem; color:#2a7a6e;">
+      💡 Đây là hiện tại đơn (Simple Present) → nói về thói quen hằng ngày
+    </div>
+  </div>
+
+  <div style="margin-bottom:14px;">
+    <div style="font-size:0.85rem;color:var(--muted);font-weight:700;margin-bottom:10px;">📢 Positive Habits — Thói quen tốt</div>
+
+    <div class="sent-practice">
+      <button class="audio-btn" onclick="speak('I drink soda every day.',this)">🔊</button>
+      <div class="sent-text">I <span class="hl-green">drink</span> / <span class="hl-red">don't drink</span> ... <strong>soda</strong>.
+        <div class="vn">Tôi uống / không uống ... nước ngọt.</div>
+      </div>
+      <span class="sent-tag tag-pos">drink 🥤</span>
+    </div>
+
+    <div class="sent-practice">
+      <button class="audio-btn" onclick="speak('I get exercise every day.',this)">🔊</button>
+      <div class="sent-text">I <span class="hl-green">get</span> / <span class="hl-red">don't get</span> ... <strong>exercise</strong>.
+        <div class="vn">Tôi tập / không tập ... thể dục.</div>
+      </div>
+      <span class="sent-tag tag-pos">exercise 🏋️</span>
+    </div>
+
+    <div class="sent-practice">
+      <button class="audio-btn" onclick="speak('I drink water every day.',this)">🔊</button>
+      <div class="sent-text">I <span class="hl-green">drink</span> / <span class="hl-red">don't drink</span> ... <strong>water</strong>.
+        <div class="vn">Tôi uống / không uống ... nước.</div>
+      </div>
+      <span class="sent-tag tag-pos">water 💧</span>
+    </div>
+
+    <div class="sent-practice">
+      <button class="audio-btn" onclick="speak('I eat chips every day.',this)">🔊</button>
+      <div class="sent-text">I <span class="hl-green">eat</span> / <span class="hl-red">don't eat</span> ... <strong>chips</strong>.
+        <div class="vn">Tôi ăn / không ăn ... khoai tây chiên.</div>
+      </div>
+      <span class="sent-tag tag-neg">chips 🍟</span>
+    </div>
+
+    <div class="sent-practice">
+      <button class="audio-btn" onclick="speak('I watch TV every day.',this)">🔊</button>
+      <div class="sent-text">I <span class="hl-green">watch</span> / <span class="hl-red">don't watch</span> ... <strong>TV</strong>.
+        <div class="vn">Tôi xem / không xem ... TV.</div>
+      </div>
+      <span class="sent-tag tag-neg">TV 📺</span>
+    </div>
+
+    <div class="sent-practice">
+      <button class="audio-btn" onclick="speak('I get enough sleep every night.',this)">🔊</button>
+      <div class="sent-text">I <span class="hl-green">get</span> / <span class="hl-red">don't get</span> ... <strong>sleep</strong>.
+        <div class="vn">Tôi ngủ / không ngủ ... đủ giấc.</div>
+      </div>
+      <span class="sent-tag tag-pos">sleep 😴</span>
+    </div>
+  </div>
+
+  <!-- WITH ENOUGH/TOO MUCH -->
+  <div class="gram-box">
+    <h3>🔗 Combine with Enough / Too Much</h3>
+    <div class="ex-list">
+      <div class="ex-row">
+        <div class="ex-num">1</div>
+        <div class="ex-body">
+          <div class="ex-en">I drink <span class="hl-red">too much</span> soda. → not healthy!</div>
+          <div class="ex-vn">Tôi uống quá nhiều nước ngọt. → không tốt!</div>
+        </div>
+        <button class="audio-btn" onclick="speak('I drink too much soda. It is not healthy.',this)">🔊</button>
+      </div>
+      <div class="ex-row">
+        <div class="ex-num">2</div>
+        <div class="ex-body">
+          <div class="ex-en">I don't drink <span class="hl-key">enough</span> water. → not healthy!</div>
+          <div class="ex-vn">Tôi không uống đủ nước. → không tốt!</div>
+        </div>
+        <button class="audio-btn" onclick="speak("I don't drink enough water. It is not healthy.",this)">🔊</button>
+      </div>
+      <div class="ex-row">
+        <div class="ex-num">3</div>
+        <div class="ex-body">
+          <div class="ex-en">I don't get <span class="hl-key">enough</span> sleep. → I feel tired!</div>
+          <div class="ex-vn">Tôi không ngủ đủ giấc. → Tôi cảm thấy mệt!</div>
+        </div>
+        <button class="audio-btn" onclick="speak("I don't get enough sleep. I feel tired.",this)">🔊</button>
+      </div>
+      <div class="ex-row">
+        <div class="ex-num">4</div>
+        <div class="ex-body">
+          <div class="ex-en">I eat <span class="hl-red">too many</span> chips. → not healthy!</div>
+          <div class="ex-vn">Tôi ăn quá nhiều khoai tây chiên. → không tốt!</div>
+        </div>
+        <button class="audio-btn" onclick="speak('I eat too many chips. It is not healthy.',this)">🔊</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OCEAN CONNECTION -->
+  <div class="word-card" style="border-color:#a8dfd5;">
+    <div class="word-header"><div class="word-emoji">🌊</div><div class="word-title" style="font-size:1.1rem;">Ocean Connection 🐟</div></div>
+    <div class="ex-list">
+      <div class="ex-row">
+        <div class="ex-num">🐟</div>
+        <div class="ex-body">
+          <div class="ex-en">The animals will / <span class="hl-red">won't</span> have <span class="hl-key">enough</span> oxygen.</div>
+          <div class="ex-vn">Các loài động vật sẽ / sẽ không có đủ oxy.</div>
+        </div>
+        <button class="audio-btn" onclick="speak("The animals won't have enough oxygen.",this)">🔊</button>
+      </div>
+      <div class="ex-row">
+        <div class="ex-num">🌊</div>
+        <div class="ex-body">
+          <div class="ex-en">There is <span class="hl-red">too much</span> garbage in the ocean — fish won't have <span class="hl-key">enough</span> space.</div>
+          <div class="ex-vn">Có quá nhiều rác trong đại dương — cá sẽ không có đủ không gian.</div>
+        </div>
+        <button class="audio-btn" onclick="speak("There is too much garbage in the ocean. Fish won't have enough space.",this)">🔊</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="harvest-box">
+    <h3>🌾 Ghi chú kiến thức thu hoạch — Tab 3</h3>
+    <div class="harvest-item"><div class="harvest-icon">✅</div><div class="harvest-text">I <span class="hk">drink / eat / get / watch</span> ... = thói quen tốt (healthy habits)</div></div>
+    <div class="harvest-item"><div class="harvest-icon">❌</div><div class="harvest-text">I <span class="hk">don't drink / don't eat / don't get</span> ... = thói quen xấu (unhealthy)</div></div>
+    <div class="harvest-item"><div class="harvest-icon">⚖️</div><div class="harvest-text">Kết hợp: I drink <span class="hk">too much</span> soda | I don't get <span class="hk">enough</span> sleep</div></div>
+    <div class="harvest-item"><div class="harvest-icon">🐟</div><div class="harvest-text">The animals won't have <span class="hk">enough</span> oxygen → will die or move</div></div>
+  </div>
+</div>
+
+<!-- ===== TAB 4: SOME / ANY / A FEW / A LITTLE ===== -->
+<div class="tab-panel" id="t4">
+  <div class="vn-bar"><button class="vn-btn" onclick="toggleVN(this,'t4')">🇻🇳 Tiếng Việt</button></div>
+  <div class="sec-title">🔢 Some · Any · A few · A little</div>
+
+  <!-- OVERVIEW TABLE -->
+  <div class="word-card">
+    <div class="word-header"><div class="word-emoji">📊</div><div class="word-title" style="font-size:1.1rem;">Overview — Tổng quan</div></div>
+    <table class="sa-table">
+      <tr>
+        <th>Word</th>
+        <th>Use</th>
+        <th>Tiếng Việt</th>
+      </tr>
+      <tr>
+        <td><strong>some</strong></td>
+        <td>✅ positive statements<br>countable & uncountable</td>
+        <td>một số, một ít (câu khẳng định)</td>
+      </tr>
+      <tr>
+        <td><strong>any</strong></td>
+        <td>❓ questions<br>❌ negative statements</td>
+        <td>nào/không (câu hỏi & phủ định)</td>
+      </tr>
+      <tr>
+        <td><strong>a few</strong></td>
+        <td>countable nouns only 🍪<br>small number (positive)</td>
+        <td>một vài (danh từ đếm được)</td>
+      </tr>
+      <tr>
+        <td><strong>a little</strong></td>
+        <td>uncountable nouns only 🥛<br>small amount (positive)</td>
+        <td>một ít (danh từ không đếm được)</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- SOME -->
+  <div class="word-card">
+    <div class="word-header">
+      <div class="word-emoji">🟢</div>
+      <div><div class="word-title">some</div><button class="audio-btn" onclick="speak('some',this)">🔊</button></div>
+    </div>
+    <div class="word-meaning">
+      <div class="en">= an unspecified amount/number (in positive sentences)</div>
+      <div class="vn">= một số / một ít — dùng trong câu khẳng định</div>
+    </div>
+    <div class="ex-list">
+      <div class="ex-row">
+        <div class="ex-num">1</div>
+        <div class="ex-body">
+          <div class="ex-en">There are <span class="hl-green">some</span> oranges in the fruit bowl.</div>
+          <div class="ex-vn">Có một số quả cam trong bát trái cây.</div>
+          <div class="ex-note">💡 some + oranges (countable)</div>
+        </div>
+        <button class="audio-btn" onclick="speak('There are some oranges in the fruit bowl.',this)">🔊</button>
+      </div>
+      <div class="ex-row">
+        <div class="ex-num">2</div>
+        <div class="ex-body">
+          <div class="ex-en">There is <span class="hl-green">some</span> milk in the fridge.</div>
+          <div class="ex-vn">Có một ít sữa trong tủ lạnh.</div>
+          <div class="ex-note">💡 some + milk (uncountable)</div>
+        </div>
+        <button class="audio-btn" onclick="speak('There is some milk in the fridge.',this)">🔊</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANY -->
+  <div class="word-card">
+    <div class="word-header">
+      <div class="word-emoji">🔵</div>
+      <div><div class="word-title">any</div><button class="audio-btn" onclick="speak('any',this)">🔊</button></div>
+    </div>
+    <div class="word-meaning">
+      <div class="en">= used in questions ❓ and negative sentences ❌</div>
+      <div class="vn">= dùng trong câu hỏi và câu phủ định</div>
+    </div>
+    <div class="ex-list">
+      <div class="ex-row">
+        <div class="ex-num">❓</div>
+        <div class="ex-body">
+          <div class="ex-en">Are there <span class="hl-blue">any</span> bananas?</div>
+          <div class="ex-vn">Có quả chuối nào không?</div>
+          <div class="ex-note">💡 any = dùng trong câu hỏi</div>
+        </div>
+        <button class="audio-btn" onclick="speak('Are there any bananas?',this)">🔊</button>
+      </div>
+      <div class="ex-row">
+        <div class="ex-num">❓</div>
+        <div class="ex-body">
+          <div class="ex-en">Is there <span class="hl-blue">any</span> milk?</div>
+          <div class="ex-vn">Có sữa không?</div>
+        </div>
+        <button class="audio-btn" onclick="speak('Is there any milk?',this)">🔊</button>
+      </div>
+      <div class="ex-row">
+        <div class="ex-num">❌</div>
+        <div class="ex-body">
+          <div class="ex-en">There aren't <span class="hl-red">any</span> bananas.</div>
+          <div class="ex-vn">Không có quả chuối nào.</div>
+          <div class="ex-note">💡 any = dùng trong câu phủ định</div>
+        </div>
+        <button class="audio-btn" onclick="speak("There aren't any bananas.",this)">🔊</button>
+      </div>
+      <div class="ex-row">
+        <div class="ex-num">❌</div>
+        <div class="ex-body">
+          <div class="ex-en">There isn't <span class="hl-red">any</span> bread.</div>
+          <div class="ex-vn">Không có bánh mì.</div>
+        </div>
+        <button class="audio-btn" onclick="speak("There isn't any bread.",this)">🔊</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- A FEW / A LITTLE -->
+  <div class="word-card">
+    <div class="word-header">
+      <div class="word-emoji">🍪</div>
+      <div><div class="word-title">a few / a little</div><button class="audio-btn" onclick="speak('a few, a little',this)">🔊</button></div>
+    </div>
+    <div class="word-meaning">
+      <div class="en">= small amount/number — but it exists! (positive meaning)</div>
+      <div class="vn">= một chút / một vài — vẫn còn, không nhiều nhưng có</div>
+    </div>
+    <table class="comp-table">
+      <tr><th>Word</th><th>Use with</th><th>Example</th><th>Tiếng Việt</th></tr>
+      <tr>
+        <td><span class="kw">a few</span></td>
+        <td><span class="chip chip-count">countable</span> 🍪</td>
+        <td>There are <strong>a few</strong> cookies.</td>
+        <td>có một vài cái bánh</td>
+      </tr>
+      <tr>
+        <td><span class="kw">a little</span></td>
+        <td><span class="chip chip-uncount">uncountable</span> 🥛</td>
+        <td>There is <strong>a little</strong> orange juice.</td>
+        <td>có một ít nước cam</td>
+      </tr>
+    </table>
+    <div class="ex-list">
+      <div class="ex-row">
+        <div class="ex-num">🍪</div>
+        <div class="ex-body">
+          <div class="ex-en">Yes, there are <span class="hl-key">a few</span> cookies.</div>
+          <div class="ex-vn">Có, có một vài cái bánh quy.</div>
+          <div class="ex-note">💡 a few cookies = countable → a few</div>
+        </div>
+        <button class="audio-btn" onclick="speak('Yes, there are a few cookies.',this)">🔊</button>
+      </div>
+      <div class="ex-row">
+        <div class="ex-num">🥤</div>
+        <div class="ex-body">
+          <div class="ex-en">Yes, there is <span class="hl-key">a little</span> orange juice.</div>
+          <div class="ex-vn">Có, có một ít nước cam.</div>
+          <div class="ex-note">💡 orange juice = uncountable → a little</div>
+        </div>
+        <button class="audio-btn" onclick="speak('Yes, there is a little orange juice.',this)">🔊</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="harvest-box">
+    <h3>🌾 Ghi chú kiến thức thu hoạch — Tab 4</h3>
+    <div class="harvest-item"><div class="harvest-icon">🟢</div><div class="harvest-text"><span class="hk">some</span> → câu khẳng định: There is <span class="hk">some</span> milk. / There are <span class="hk">some</span> oranges.</div></div>
+    <div class="harvest-item"><div class="harvest-icon">🔵</div><div class="harvest-text"><span class="hk">any</span> → câu hỏi: Is there <span class="hk">any</span>...? / Are there <span class="hk">any</span>...?</div></div>
+    <div class="harvest-item"><div class="harvest-icon">🔴</div><div class="harvest-text"><span class="hk">any</span> → phủ định: There isn't <span class="hk">any</span>... / There aren't <span class="hk">any</span>...</div></div>
+    <div class="harvest-item"><div class="harvest-icon">🍪</div><div class="harvest-text"><span class="hk">a few</span> + đếm được: a few <span class="hk">cookies</span>, a few <span class="hk">oranges</span></div></div>
+    <div class="harvest-item"><div class="harvest-icon">🥛</div><div class="harvest-text"><span class="hk">a little</span> + không đếm: a little <span class="hk">milk</span>, a little <span class="hk">orange juice</span>, a little <span class="hk">water</span></div></div>
+  </div>
+</div>
+
+<!-- ===== TAB 5: DIALOGUE ===== -->
+<div class="tab-panel" id="t5">
+  <div class="vn-bar"><button class="vn-btn" onclick="toggleVN(this,'t5')">🇻🇳 Tiếng Việt</button></div>
+  <div class="sec-title">💬 Dialogue — Are there any...?</div>
+  <p style="font-size:0.9rem;color:var(--muted);margin-bottom:18px;font-weight:600;">Listen to the full dialogue between A and B. Notice the use of <strong>some, any, a few, a little</strong>.</p>
+
+  <div class="dia-block">
+
+    <div class="dia-row">
+      <button class="audio-btn" onclick="speak('Are there any oranges?',this)">🔊</button>
+      <div class="dia-bubble dia-a">
+        <div class="dia-label">🙋 Person A</div>
+        Are there <span class="hl-blue">any</span> oranges? 🍊
+        <div class="dia-vn">Có quả cam nào không?</div>
+      </div>
+    </div>
+    <div class="dia-row right">
+      <button class="audio-btn" onclick="speak('Yes, there are some in the fruit bowl.',this)">🔊</button>
+      <div class="dia-bubble dia-b">
+        <div class="dia-label">🙋 Person B</div>
+        Yes, there are <span class="hl-green">some</span> in the fruit bowl. 🍊🍊
+        <div class="dia-vn">Có, có một số trong bát trái cây.</div>
+      </div>
+    </div>
+
+    <div class="dia-row">
+      <button class="audio-btn" onclick="speak('Are there any bananas?',this)">🔊</button>
+      <div class="dia-bubble dia-a">
+        <div class="dia-label">🙋 Person A</div>
+        Are there <span class="hl-blue">any</span> bananas? 🍌
+        <div class="dia-vn">Có quả chuối nào không?</div>
+      </div>
+    </div>
+    <div class="dia-row right">
+      <button class="audio-btn" onclick="speak("No, there aren't any.",this)">🔊</button>
+      <div class="dia-bubble dia-b">
+        <div class="dia-label">🙋 Person B</div>
+        No, there aren't <span class="hl-red">any</span>. 🚫
+        <div class="dia-vn">Không, không có quả nào.</div>
+      </div>
+    </div>
+
+    <div class="dia-row">
+      <button class="audio-btn" onclick="speak('Is there any milk?',this)">🔊</button>
+      <div class="dia-bubble dia-a">
+        <div class="dia-label">🙋 Person A</div>
+        Is there <span class="hl-blue">any</span> milk? 🥛
+        <div class="dia-vn">Có sữa không?</div>
+      </div>
+    </div>
+    <div class="dia-row right">
+      <button class="audio-btn" onclick="speak('Yes, there is some in the fridge.',this)">🔊</button>
+      <div class="dia-bubble dia-b">
+        <div class="dia-label">🙋 Person B</div>
+        Yes, there is <span class="hl-green">some</span> in the fridge. 🥛❄️
+        <div class="dia-vn">Có, có một ít trong tủ lạnh.</div>
+      </div>
+    </div>
+
+    <div class="dia-row">
+      <button class="audio-btn" onclick="speak('Is there any bread?',this)">🔊</button>
+      <div class="dia-bubble dia-a">
+        <div class="dia-label">🙋 Person A</div>
+        Is there <span class="hl-blue">any</span> bread? 🍞
+        <div class="dia-vn">Có bánh mì không?</div>
+      </div>
+    </div>
+    <div class="dia-row right">
+      <button class="audio-btn" onclick="speak("No, there isn't any.",this)">🔊</button>
+      <div class="dia-bubble dia-b">
+        <div class="dia-label">🙋 Person B</div>
+        No, there isn't <span class="hl-red">any</span>. 🚫
+        <div class="dia-vn">Không, không có bánh mì nào.</div>
+      </div>
+    </div>
+
+    <div class="dia-row">
+      <button class="audio-btn" onclick="speak('Are there any cookies?',this)">🔊</button>
+      <div class="dia-bubble dia-a">
+        <div class="dia-label">🙋 Person A</div>
+        Are there <span class="hl-blue">any</span> cookies? 🍪
+        <div class="dia-vn">Có bánh quy không?</div>
+      </div>
+    </div>
+    <div class="dia-row right">
+      <button class="audio-btn" onclick="speak('Yes, there are a few.',this)">🔊</button>
+      <div class="dia-bubble dia-b">
+        <div class="dia-label">🙋 Person B</div>
+        Yes, there are <span class="hl-key">a few</span>. 🍪🍪🍪
+        <div class="dia-vn">Có, có một vài cái.</div>
+      </div>
+    </div>
+
+    <div class="dia-row">
+      <button class="audio-btn" onclick="speak('Is there any orange juice?',this)">🔊</button>
+      <div class="dia-bubble dia-a">
+        <div class="dia-label">🙋 Person A</div>
+        Is there <span class="hl-blue">any</span> orange juice? 🍊🥤
+        <div class="dia-vn">Có nước cam không?</div>
+      </div>
+    </div>
+    <div class="dia-row right">
+      <button class="audio-btn" onclick="speak('Yes, there is a little.',this)">🔊</button>
+      <div class="dia-bubble dia-b">
+        <div class="dia-label">🙋 Person B</div>
+        Yes, there is <span class="hl-key">a little</span>. 🥤
+        <div class="dia-vn">Có, có một ít.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PATTERN SUMMARY -->
+  <div class="gram-box" style="margin-top:20px;">
+    <h3>🔍 Pattern Summary — Tóm tắt mẫu câu</h3>
+    <div class="formula-row">
+      <span class="hl-blue">Are there any</span> [countable pl.]? → <span class="hl-green">Yes, there are some</span> / <span class="hl-red">No, there aren't any</span>
+    </div>
+    <div class="formula-row">
+      <span class="hl-blue">Is there any</span> [uncountable]? → <span class="hl-green">Yes, there is some</span> / <span class="hl-red">No, there isn't any</span>
+    </div>
+    <div class="formula-row">
+      Small number: → Yes, there are <span class="hl-key">a few</span>. &nbsp; Small amount: → Yes, there is <span class="hl-key">a little</span>.
+    </div>
+    <div class="vn" style="display:block; margin-top:8px; font-size:0.87rem; color:#2a7a6e;">
+      💡 are/is → phụ thuộc vào danh từ: milk (uncountable) → <strong>is</strong> | oranges (countable plural) → <strong>are</strong>
+    </div>
+  </div>
+
+  <div class="harvest-box">
+    <h3>🌾 Ghi chú kiến thức thu hoạch — Tab 5</h3>
+    <div class="harvest-item"><div class="harvest-icon">❓</div><div class="harvest-text"><span class="hk">Are there any</span> + danh từ đếm được số nhiều? | <span class="hk">Is there any</span> + danh từ không đếm được?</div></div>
+    <div class="harvest-item"><div class="harvest-icon">✅</div><div class="harvest-text">Câu trả lời có: <span class="hk">Yes, there are some</span> (đếm được) / <span class="hk">Yes, there is some</span> (không đếm)</div></div>
+    <div class="harvest-item"><div class="harvest-icon">❌</div><div class="harvest-text">Câu trả lời không: <span class="hk">No, there aren't any</span> / <span class="hk">No, there isn't any</span></div></div>
+    <div class="harvest-item"><div class="harvest-icon">🍪</div><div class="harvest-text">Số lượng nhỏ: <span class="hk">a few</span> (đếm được) | <span class="hk">a little</span> (không đếm được)</div></div>
+  </div>
+</div>
+
+<!-- ===== TAB 6: QUIZ ===== -->
+<div class="tab-panel" id="t6">
+  <div class="vn-bar"><button class="vn-btn" onclick="toggleVN(this,'t6')">🇻🇳 Tiếng Việt</button></div>
+  <div class="sec-title">🧪 Quiz — Test Your Knowledge!</div>
+  <p style="font-size:0.9rem;color:var(--muted);margin-bottom:18px;font-weight:600;">Choose the correct answer. Chọn đáp án đúng!</p>
+
+  <div class="quiz-q" id="q1">
+    <div class="qtext">1. Oil pollution _____ the sunlit zone of the ocean. <span class="vn">(Ô nhiễm dầu _____ vùng ánh sáng của đại dương.)</span></div>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="checkQ('q1',this,false)">effect</button>
+      <button class="quiz-opt" onclick="checkQ('q1',this,true)">affects</button>
+      <button class="quiz-opt" onclick="checkQ('q1',this,false)">happen</button>
+    </div>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div class="quiz-q" id="q2">
+    <div class="qtext">2. What will _____ if there is a big oil spill? <span class="vn">(Chuyện gì sẽ _____ nếu có tràn dầu lớn?)</span></div>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="checkQ('q2',this,false)">pollute</button>
+      <button class="quiz-opt" onclick="checkQ('q2',this,false)">affects</button>
+      <button class="quiz-opt" onclick="checkQ('q2',this,true)">happen</button>
+    </div>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div class="quiz-q" id="q3">
+    <div class="qtext">3. The animals won't have _____ oxygen. <span class="vn">(Các loài động vật sẽ không có _____ oxy.)</span></div>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="checkQ('q3',this,false)">too many</button>
+      <button class="quiz-opt" onclick="checkQ('q3',this,true)">enough</button>
+      <button class="quiz-opt" onclick="checkQ('q3',this,false)">a few</button>
+    </div>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div class="quiz-q" id="q4">
+    <div class="qtext">4. They catch _____ fish every year — it's a problem! <span class="vn">(Họ bắt _____ cá mỗi năm — đó là vấn đề!)</span></div>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="checkQ('q4',this,false)">too much</button>
+      <button class="quiz-opt" onclick="checkQ('q4',this,true)">too many</button>
+      <button class="quiz-opt" onclick="checkQ('q4',this,false)">a little</button>
+    </div>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div class="quiz-q" id="q5">
+    <div class="qtext">5. Is there _____ milk in the fridge? <span class="vn">(Có _____ sữa trong tủ lạnh không?)</span></div>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="checkQ('q5',this,true)">any</button>
+      <button class="quiz-opt" onclick="checkQ('q5',this,false)">some</button>
+      <button class="quiz-opt" onclick="checkQ('q5',this,false)">a few</button>
+    </div>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div class="quiz-q" id="q6">
+    <div class="qtext">6. Yes, there are _____ cookies. (small number) <span class="vn">(Có, có _____ bánh quy. (số nhỏ))</span></div>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="checkQ('q6',this,false)">a little</button>
+      <button class="quiz-opt" onclick="checkQ('q6',this,false)">any</button>
+      <button class="quiz-opt" onclick="checkQ('q6',this,true)">a few</button>
+    </div>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div class="quiz-q" id="q7">
+    <div class="qtext">7. Yes, there is _____ orange juice. (small amount) <span class="vn">(Có, có _____ nước cam. (lượng nhỏ))</span></div>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="checkQ('q7',this,true)">a little</button>
+      <button class="quiz-opt" onclick="checkQ('q7',this,false)">a few</button>
+      <button class="quiz-opt" onclick="checkQ('q7',this,false)">any</button>
+    </div>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div class="quiz-q" id="q8">
+    <div class="qtext">8. Are there _____ bananas? No, there aren't _____. <span class="vn">(Có quả chuối nào không? Không, không có _____ quả nào.)</span></div>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="checkQ('q8',this,true)">any / any</button>
+      <button class="quiz-opt" onclick="checkQ('q8',this,false)">some / any</button>
+      <button class="quiz-opt" onclick="checkQ('q8',this,false)">any / some</button>
+    </div>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div class="quiz-q" id="q9">
+    <div class="qtext">9. I don't drink _____ water every day — I should drink more! <span class="vn">(Tôi không uống _____ nước mỗi ngày — tôi nên uống nhiều hơn!)</span></div>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="checkQ('q9',this,true)">enough</button>
+      <button class="quiz-opt" onclick="checkQ('q9',this,false)">too many</button>
+      <button class="quiz-opt" onclick="checkQ('q9',this,false)">a few</button>
+    </div>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div class="quiz-q" id="q10">
+    <div class="qtext">10. Cars _____ the air and make it dirty. <span class="vn">(Xe hơi _____ không khí và làm nó bẩn.)</span></div>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="checkQ('q10',this,false)">happen</button>
+      <button class="quiz-opt" onclick="checkQ('q10',this,true)">pollute</button>
+      <button class="quiz-opt" onclick="checkQ('q10',this,false)">enough</button>
+    </div>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div id="scoreBox" style="display:none;" class="harvest-box" style="margin-top:20px;">
+    <h3>🏆 Your Score!</h3>
+    <div style="text-align:center;">
+      <div style="font-family:'Baloo 2',cursive;font-size:3rem;color:var(--accent1);" id="scoreNum">0/10</div>
+      <div id="scoreMsg" style="font-size:1rem;font-weight:700;color:var(--text2);"></div>
+    </div>
+  </div>
+  <button class="audio-btn" style="width:auto;padding:12px 28px;border-radius:24px;font-family:'Baloo 2',cursive;font-size:1rem;font-weight:700;margin-top:16px;background:var(--accent1);color:#fff;border-color:var(--accent1);" onclick="showScore()">🏆 Check Score</button>
+</div>
+
+</div><!-- /content -->
+
+<script>
+// LEAVES
+['🍃','🌿','🍀','🌱'].forEach((e,i)=>{
+  const l=document.createElement('span');
+  l.className='leaf';
+  l.textContent=e;
+  Object.assign(l.style,{top:`${15+i*22}%`,left:i%2==0?'1%':'97%',animationDelay:`${i*1.5}s`,fontSize:'1.8rem'});
+  document.body.appendChild(l);
+});
+
+// TABS
+function goTab(id){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const map={t1:0,t2:1,t3:2,t4:3,t5:4,t6:5};
+  document.querySelectorAll('.tab-btn')[map[id]].classList.add('active');
+}
+
+// VN TOGGLE
+function toggleVN(btn,panelId){
+  const panel=document.getElementById(panelId);
+  const on=panel.classList.toggle('show-vn');
+  btn.classList.toggle('on',on);
+  btn.textContent=on?'🇻🇳 Ẩn Tiếng Việt':'🇻🇳 Tiếng Việt';
+}
+
+// SPEAK
+function speak(text,btn){
+  if(!('speechSynthesis' in window))return;
+  window.speechSynthesis.cancel();
+  // clean text
+  const clean=text.replace(/<[^>]+>/g,'').replace(/[🍊🥛🍌🍞🍪🥤🔊✅❌❓🚫]/g,'').trim();
+  const ut=new SpeechSynthesisUtterance(clean);
+  ut.lang='en-US';ut.rate=0.85;ut.pitch=1.05;
+  ut.onstart=()=>{btn.classList.add('playing');};
+  ut.onend=()=>{btn.classList.remove('playing');};
+  window.speechSynthesis.speak(ut);
+}
+
+// QUIZ
+let answers={};
+function checkQ(qid,btn,correct){
+  const block=document.getElementById(qid);
+  block.querySelectorAll('.quiz-opt').forEach(b=>{b.classList.remove('correct','wrong');b.disabled=false;});
+  btn.classList.add(correct?'correct':'wrong');
+  block.querySelectorAll('.quiz-opt').forEach(b=>{b.disabled=true;});
+  const fb=block.querySelector('.quiz-feedback');
+  if(correct){
+    fb.textContent='✅ Correct! Great job! 🎉';fb.className='quiz-feedback ok';
+    speak('Correct! Great job!',{classList:{add:()=>{},remove:()=>{}}});
+  }else{
+    fb.textContent='❌ Not quite. Try again next time! 💪';fb.className='quiz-feedback no';
+  }
+  answers[qid]=correct;
+}
+function showScore(){
+  const total=10;
+  const score=Object.values(answers).filter(Boolean).length;
+  const box=document.getElementById('scoreBox');
+  box.style.display='block';
+  document.getElementById('scoreNum').textContent=`${score}/${total}`;
+  const msgs=['Keep practicing! 💪','Good effort! 👍','Getting better! 🌱','Well done! ⭐','Excellent! 🏆','Perfect! 🌟'];
+  const idx=Math.min(Math.floor(score/2),5);
+  document.getElementById('scoreMsg').textContent=msgs[idx];
+  box.scrollIntoView({behavior:'smooth'});
+}
+</script>
+</body>
+</html>

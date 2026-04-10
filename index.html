@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌊 Future with Will & Won't</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ocean-deep: #0a1628;
+  --ocean-mid: #0d3b6e;
+  --ocean-bright: #1565c0;
+  --ocean-light: #1e88e5;
+  --ocean-sky: #64b5f6;
+  --teal: #00acc1;
+  --teal-light: #4dd0e1;
+  --green: #26a69a;
+  --yellow: #ffca28;
+  --orange: #ff8f00;
+  --red: #ef5350;
+  --pink: #ec407a;
+  --white: #f0f8ff;
+  --card-bg: rgba(255,255,255,0.07);
+  --card-border: rgba(100,181,246,0.25);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--ocean-deep);
+  color: var(--white);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* OCEAN BACKGROUND */
+.ocean-bg {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(180deg, #0a1a3a 0%, #0d2d5a 40%, #0a1e40 100%);
+  overflow: hidden;
+}
+.bubble {
+  position: absolute; border-radius: 50%;
+  background: rgba(100,181,246,0.08);
+  animation: float linear infinite;
+}
+@keyframes float {
+  0% { transform: translateY(100vh) scale(0); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 0.6; }
+  100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+}
+.wave-line {
+  position: absolute; width: 200%; height: 3px;
+  background: linear-gradient(90deg, transparent, rgba(100,181,246,0.15), rgba(100,181,246,0.3), rgba(100,181,246,0.15), transparent);
+  animation: waveLine 8s linear infinite;
+}
+@keyframes waveLine { 0% { transform: translateX(-50%); } 100% { transform: translateX(0); } }
+
+/* HEADER */
+.header {
+  position: relative; z-index: 10;
+  text-align: center; padding: 30px 20px 20px;
+}
+.header h1 {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  color: var(--teal-light);
+  text-shadow: 0 0 30px rgba(77,208,225,0.5);
+  letter-spacing: 1px;
+}
+.header .subtitle {
+  font-size: 1.1rem; color: var(--ocean-sky);
+  margin-top: 6px;
+}
+
+/* TABS */
+.tabs-bar {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(10,22,40,0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 2px solid rgba(100,181,246,0.2);
+  padding: 0 10px;
+  overflow-x: auto; white-space: nowrap;
+  display: flex; gap: 4px;
+  scrollbar-width: none;
+}
+.tabs-bar::-webkit-scrollbar { display: none; }
+.tab-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 12px 16px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700; font-size: 0.85rem;
+  color: var(--ocean-sky);
+  background: transparent;
+  border: none; border-bottom: 3px solid transparent;
+  cursor: pointer; transition: all 0.3s; white-space: nowrap;
+}
+.tab-btn:hover { color: var(--teal-light); }
+.tab-btn.active { color: var(--teal-light); border-bottom-color: var(--teal-light); }
+
+/* CONTENT */
+.content { position: relative; z-index: 5; max-width: 900px; margin: 0 auto; padding: 20px 16px 60px; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* SECTION TITLE */
+.section-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.6rem; color: var(--teal-light);
+  margin-bottom: 18px;
+  display: flex; align-items: center; gap: 10px;
+}
+
+/* VN TOGGLE */
+.vn-toggle-bar {
+  display: flex; justify-content: flex-end; margin-bottom: 12px;
+}
+.vn-btn {
+  background: rgba(0,172,193,0.15);
+  border: 1.5px solid var(--teal);
+  color: var(--teal-light);
+  padding: 7px 16px; border-radius: 20px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700; font-size: 0.85rem;
+  cursor: pointer; transition: all 0.3s;
+  display: flex; align-items: center; gap: 6px;
+}
+.vn-btn:hover, .vn-btn.on { background: rgba(0,172,193,0.3); }
+.vn { display: none; color: #ffd54f; font-size: 0.9rem; font-style: italic; margin-top: 4px; }
+.show-vn .vn { display: block; }
+
+/* CARDS */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+
+/* GRAMMAR BOX */
+.grammar-box {
+  background: linear-gradient(135deg, rgba(21,101,192,0.3), rgba(0,172,193,0.2));
+  border: 1.5px solid rgba(100,181,246,0.4);
+  border-radius: 16px; padding: 20px;
+  margin-bottom: 20px;
+}
+.grammar-box h3 {
+  font-family: 'Fredoka One', cursive;
+  color: var(--yellow); font-size: 1.2rem; margin-bottom: 12px;
+}
+.formula {
+  background: rgba(0,0,0,0.3);
+  border-radius: 10px; padding: 10px 14px;
+  font-size: 1rem; font-weight: 700;
+  color: var(--teal-light); margin-bottom: 8px;
+  display: flex; align-items: center; gap: 8px;
+}
+.formula span.pos { color: #a5d6a7; }
+.formula span.neg { color: #ef9a9a; }
+.formula span.q { color: #ce93d8; }
+.example-row {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.example-row:last-child { border-bottom: none; }
+.ex-label {
+  flex-shrink: 0;
+  padding: 3px 10px; border-radius: 20px;
+  font-size: 0.78rem; font-weight: 800;
+}
+.ex-label.aff { background: rgba(38,166,154,0.4); color: #80cbc4; }
+.ex-label.neg { background: rgba(239,83,80,0.3); color: #ef9a9a; }
+.ex-label.q { background: rgba(149,117,205,0.3); color: #ce93d8; }
+.ex-text { font-size: 0.95rem; line-height: 1.5; }
+
+/* AUDIO BTN */
+.audio-btn {
+  background: rgba(0,172,193,0.2);
+  border: 1.5px solid var(--teal);
+  color: var(--teal-light);
+  border-radius: 50%; width: 36px; height: 36px;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 1rem;
+  transition: all 0.2s; flex-shrink: 0;
+}
+.audio-btn:hover { background: rgba(0,172,193,0.4); transform: scale(1.1); }
+.audio-btn.playing { background: var(--teal); color: white; animation: pulse 0.8s infinite; }
+@keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+
+/* PART 1 QUESTIONS */
+.question-block {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 16px; padding: 18px 20px;
+  margin-bottom: 16px;
+}
+.q-header {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 10px;
+}
+.q-emoji { font-size: 2rem; }
+.q-title { font-weight: 800; font-size: 1rem; color: var(--ocean-sky); }
+.q-text { font-size: 1rem; color: #fff; margin-bottom: 10px; font-weight: 700; }
+.answer-box {
+  background: rgba(0,172,193,0.12);
+  border-left: 4px solid var(--teal);
+  border-radius: 0 10px 10px 0;
+  padding: 10px 14px; margin-bottom: 10px;
+}
+.answer-box .ans-label { font-size: 0.8rem; color: var(--teal-light); font-weight: 700; margin-bottom: 4px; }
+.answer-box .ans-text { font-size: 0.97rem; color: #fff; font-weight: 700; }
+.explain-box {
+  background: rgba(30,136,229,0.1);
+  border-radius: 10px; padding: 10px 14px;
+}
+.explain-box .exp-title { font-size: 0.8rem; color: var(--yellow); font-weight: 800; margin-bottom: 6px; }
+.explain-box ul { padding-left: 16px; }
+.explain-box li { font-size: 0.9rem; color: #b3d9f7; margin-bottom: 3px; }
+
+/* TRUE/FALSE */
+.tf-question {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 14px; padding: 14px 18px;
+  margin-bottom: 12px;
+}
+.tf-stmt { font-size: 0.97rem; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+.tf-btns { display: flex; gap: 8px; margin-bottom: 8px; }
+.tf-btn {
+  padding: 7px 20px; border-radius: 20px;
+  font-weight: 800; font-size: 0.88rem;
+  border: 2px solid; cursor: pointer;
+  transition: all 0.2s;
+}
+.tf-btn.true-btn { border-color: var(--green); color: var(--green); background: transparent; }
+.tf-btn.false-btn { border-color: var(--red); color: var(--red); background: transparent; }
+.tf-btn.true-btn:hover, .tf-btn.true-btn.selected { background: rgba(38,166,154,0.3); }
+.tf-btn.false-btn:hover, .tf-btn.false-btn.selected { background: rgba(239,83,80,0.3); }
+.tf-feedback { font-size: 0.9rem; padding: 6px 12px; border-radius: 10px; display: none; font-weight: 700; }
+.tf-feedback.correct { background: rgba(38,166,154,0.25); color: #80cbc4; display: block; }
+.tf-feedback.wrong { background: rgba(239,83,80,0.2); color: #ef9a9a; display: block; }
+
+/* SUMMARY BOX */
+.summary-box {
+  background: linear-gradient(135deg, rgba(255,202,40,0.1), rgba(255,143,0,0.1));
+  border: 1.5px solid rgba(255,202,40,0.3);
+  border-radius: 16px; padding: 20px;
+  margin-top: 20px;
+}
+.summary-box h3 {
+  font-family: 'Fredoka One', cursive;
+  color: var(--yellow); font-size: 1.3rem; margin-bottom: 14px;
+}
+.cond-formula {
+  background: rgba(0,0,0,0.3);
+  border-radius: 10px; padding: 12px 16px;
+  font-size: 1rem; font-weight: 800;
+  color: #fff; margin-bottom: 10px;
+  text-align: center; letter-spacing: 0.5px;
+}
+.cond-formula .cond { color: #ce93d8; }
+.cond-formula .result { color: #a5d6a7; }
+
+/* PART 2 SENTENCES */
+.sent-block {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px; border-radius: 12px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  margin-bottom: 10px;
+}
+.sent-text { flex: 1; font-size: 1rem; font-weight: 700; }
+.sent-tag {
+  flex-shrink: 0;
+  padding: 3px 10px; border-radius: 20px;
+  font-size: 0.75rem; font-weight: 800;
+}
+.tag-pos { background: rgba(38,166,154,0.35); color: #80cbc4; }
+.tag-neg { background: rgba(239,83,80,0.3); color: #ef9a9a; }
+.tag-q { background: rgba(149,117,205,0.3); color: #ce93d8; }
+
+/* PART 3 FILL */
+.fill-block {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 14px; padding: 16px 18px;
+  margin-bottom: 12px;
+}
+.fill-sentence {
+  font-size: 1rem; font-weight: 700; margin-bottom: 10px; line-height: 2;
+}
+.blank {
+  display: inline-block;
+  min-width: 100px; max-width: 180px;
+  border-bottom: 2px solid var(--teal);
+  margin: 0 4px; padding: 2px 6px;
+  color: var(--teal-light);
+  background: rgba(0,172,193,0.08);
+  border-radius: 4px 4px 0 0;
+  font-weight: 700;
+}
+.fill-hint { font-size: 0.8rem; color: #90caf9; margin-bottom: 10px; }
+
+/* PART 4 DIALOGUE */
+.dialogue-block {
+  display: flex; flex-direction: column; gap: 10px;
+}
+.bubble-msg {
+  max-width: 80%; padding: 12px 16px;
+  border-radius: 18px; font-size: 0.97rem;
+  line-height: 1.5; font-weight: 600;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.bubble-msg .speaker { font-size: 0.75rem; font-weight: 800; margin-bottom: 4px; }
+.bubble-ken {
+  align-self: flex-start;
+  background: linear-gradient(135deg, rgba(21,101,192,0.5), rgba(13,59,110,0.6));
+  border: 1px solid rgba(100,181,246,0.3);
+  border-bottom-left-radius: 4px;
+}
+.bubble-ken .speaker { color: var(--ocean-sky); }
+.bubble-misa {
+  align-self: flex-end;
+  background: linear-gradient(135deg, rgba(0,172,193,0.4), rgba(0,131,143,0.5));
+  border: 1px solid rgba(77,208,225,0.3);
+  border-bottom-right-radius: 4px;
+}
+.bubble-misa .speaker { color: var(--teal-light); }
+.bubble-row {
+  display: flex; align-items: center; gap: 8px;
+}
+.bubble-row.right { flex-direction: row-reverse; }
+
+/* PART 5 GAME */
+.bingo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px; margin-bottom: 20px;
+}
+.bingo-card {
+  aspect-ratio: 1;
+  background: var(--card-bg);
+  border: 2px solid var(--card-border);
+  border-radius: 14px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 6px; cursor: pointer;
+  transition: all 0.3s; padding: 8px;
+  text-align: center;
+}
+.bingo-card:hover { border-color: var(--teal); transform: scale(1.05); }
+.bingo-card.selected {
+  background: rgba(0,172,193,0.3);
+  border-color: var(--teal-light);
+  box-shadow: 0 0 16px rgba(77,208,225,0.4);
+}
+.bingo-card .b-emoji { font-size: 2rem; }
+.bingo-card .b-name { font-size: 0.75rem; font-weight: 700; color: var(--ocean-sky); }
+.bingo-card .b-vn { font-size: 0.7rem; color: #ffd54f; display: none; }
+.show-vn .bingo-card .b-vn { display: block; }
+
+.discussion-box {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 14px; padding: 16px 18px;
+  margin-bottom: 12px;
+}
+.discussion-box h4 {
+  color: var(--yellow); font-size: 1rem;
+  margin-bottom: 8px;
+  display: flex; align-items: center; gap: 8px;
+}
+.sample-answers { display: none; }
+.show-sample .sample-answers { display: block; }
+.sample-ans {
+  background: rgba(0,172,193,0.12);
+  border-left: 3px solid var(--teal);
+  border-radius: 0 8px 8px 0;
+  padding: 8px 12px; margin-top: 8px;
+  font-size: 0.9rem;
+}
+.show-sample-btn {
+  background: rgba(0,172,193,0.15);
+  border: 1.5px solid var(--teal);
+  color: var(--teal-light);
+  padding: 6px 14px; border-radius: 20px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700; font-size: 0.8rem;
+  cursor: pointer; margin-top: 10px;
+  transition: all 0.2s;
+}
+.show-sample-btn:hover { background: rgba(0,172,193,0.3); }
+
+.fact-tag {
+  display: inline-block;
+  background: rgba(100,181,246,0.15);
+  border: 1px solid rgba(100,181,246,0.3);
+  border-radius: 20px; padding: 4px 12px;
+  font-size: 0.82rem; color: var(--ocean-sky);
+  margin: 3px;
+}
+
+/* OCEAN FACT CARDS */
+.fact-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px; margin-bottom: 16px;
+}
+.fact-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 12px; padding: 12px 14px;
+}
+.fact-card .fc-emoji { font-size: 1.5rem; margin-bottom: 6px; }
+.fact-card .fc-text { font-size: 0.88rem; font-weight: 700; color: #dceefb; }
+.fact-card .fc-vn { font-size: 0.8rem; color: #ffd54f; margin-top: 4px; display: none; }
+.show-vn .fact-card .fc-vn { display: block; }
+
+/* CHECK BTN */
+.check-btn {
+  background: linear-gradient(135deg, var(--teal), var(--ocean-bright));
+  border: none; color: white;
+  padding: 10px 24px; border-radius: 24px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800; font-size: 0.95rem;
+  cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; gap: 8px;
+  margin-top: 12px;
+}
+.check-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,172,193,0.4); }
+
+.score-display {
+  background: rgba(0,172,193,0.15);
+  border: 1.5px solid var(--teal);
+  border-radius: 12px; padding: 12px 18px;
+  text-align: center; margin-top: 12px;
+  display: none;
+}
+.score-display.show { display: block; }
+.score-num { font-family: 'Fredoka One', cursive; font-size: 2rem; color: var(--teal-light); }
+.score-text { font-size: 0.9rem; color: var(--ocean-sky); }
+
+/* KEY HIGHLIGHT */
+.hl-will { color: #a5d6a7; font-weight: 800; }
+.hl-wont { color: #ef9a9a; font-weight: 800; }
+.hl-if { color: #ce93d8; font-weight: 800; }
+</style>
+</head>
+<body>
+
+<!-- OCEAN BG -->
+<div class="ocean-bg" id="oceanBg"></div>
+
+<!-- HEADER -->
+<div class="header">
+  <h1>🌊 Future with <em>Will</em> & <em>Won't</em></h1>
+  <div class="subtitle">Grammar • Predictions • Ocean Future</div>
+  
+</div>
+
+<!-- TABS -->
+<div class="tabs-bar">
+  <button class="tab-btn active" onclick="switchTab('p0')">🌟 Intro</button>
+  <button class="tab-btn" onclick="switchTab('p1')">🌊 Part 1</button>
+  <button class="tab-btn" onclick="switchTab('p2')">🏙️ Part 2</button>
+  <button class="tab-btn" onclick="switchTab('p3')">✏️ Part 3</button>
+  <button class="tab-btn" onclick="switchTab('p4')">💬 Part 4</button>
+  <button class="tab-btn" onclick="switchTab('p5')">🎮 Part 5</button>
+</div>
+
+<!-- ===================== PART 0: INTRO ===================== -->
+<div class="content">
+<div class="tab-panel active" id="p0">
+  <div class="vn-toggle-bar">
+    <button class="vn-btn" onclick="toggleVN(this, 'p0')">🇻🇳 Tiếng Việt</button>
+  </div>
+  <div class="section-title">🌟 Grammar: Future with Will & Won't <button class="audio-btn" onclick="playAudio('part0/0.wav', this)">🔊</button></div>
+
+  <div class="grammar-box">
+    <h3>📐 Structure / Cấu trúc</h3>
+    <div class="formula"><span class="pos">✅ Affirmative:</span> &nbsp; S + <strong>will</strong> + V (bare)</div>
+    <div class="formula"><span class="neg">❌ Negative:</span> &nbsp; S + <strong>won't</strong> (will not) + V (bare)</div>
+    <div class="formula"><span class="q">❓ Question:</span> &nbsp; <strong>Will</strong> + S + V (bare) ?</div>
+    <div class="vn" style="display:none; margin-top:8px; padding: 8px 14px; background:rgba(255,213,79,0.08); border-radius:8px;">
+      Để nói về điều gì đó <strong>sẽ xảy ra</strong> trong tương lai, ta dùng <strong>will</strong> hoặc <strong>won't</strong> (= will not).
+    </div>
+  </div>
+
+  <!-- Prediction Affirmative -->
+  <div class="card">
+    <div class="q-header">
+      <div class="q-emoji">❓</div>
+      <div>
+        <div class="q-title">Question / Câu hỏi</div>
+        <div class="q-text">"What will happen in the future?"</div>
+      </div>
+      <button class="audio-btn" onclick="playAudio('part0/1.wav', this)">🔊</button>
+    </div>
+    <div class="vn" style="margin-bottom:10px;">Chuyện gì sẽ xảy ra trong tương lai?</div>
+
+    <div class="example-row">
+      <span class="ex-label aff">AFF</span>
+      <div class="ex-text flex-1">
+        <strong>🌊 Prediction (Affirmative):</strong><br>
+        "<span class="hl-will">Sea animals</span> and plants <span class="hl-will">will disappear</span>."
+        <div class="vn">Động vật và thực vật biển sẽ biến mất.</div>
+      </div>
+      <button class="audio-btn" onclick="playAudio('part0/2.wav', this)">🔊</button>
+    </div>
+
+    <div class="example-row">
+      <span class="ex-label neg">NEG</span>
+      <div class="ex-text flex-1">
+        <strong>🍽️ Prediction (Negative):</strong><br>
+        "We <span class="hl-wont">won't</span> have as much food as we need."
+        <div class="vn">Chúng ta sẽ không có đủ thức ăn như chúng ta cần.</div>
+      </div>
+      <button class="audio-btn" onclick="playAudio('part0/3.wav', this)">🔊</button>
+    </div>
+  </div>
+
+  <!-- More examples -->
+  <div class="grammar-box" style="margin-top:12px;">
+    <h3>📝 More Examples / Ví dụ thêm</h3>
+    <div class="example-row">
+      <span class="ex-label aff">AFF</span>
+      <div class="ex-text">People <span class="hl-will">will live</span> longer in the future.
+        <div class="vn">Mọi người sẽ sống lâu hơn trong tương lai.</div>
+      </div>
+      <button class="audio-btn" onclick="playAudio('part0/4.wav', this)">🔊</button>
+    </div>
+    <div class="example-row">
+      <span class="ex-label neg">NEG</span>
+      <div class="ex-text">We <span class="hl-wont">won't</span> use paper money.
+        <div class="vn">Chúng ta sẽ không dùng tiền giấy.</div>
+      </div>
+      <button class="audio-btn" onclick="playAudio('part0/5.wav', this)">🔊</button>
+    </div>
+    <div class="example-row">
+      <span class="ex-label q">Q</span>
+      <div class="ex-text"><span class="hl-will">Will</span> people live longer? — Yes, they will. / No, they won't.
+        <div class="vn">Mọi người có sống lâu hơn không? — Có / Không.</div>
+      </div>
+      <button class="audio-btn" onclick="playAudio('part0/6.wav', this)">🔊</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PART 1 ===================== -->
+<div class="tab-panel" id="p1">
+  <div class="vn-toggle-bar">
+    <button class="vn-btn" onclick="toggleVN(this, 'p1')">🇻🇳 Tiếng Việt</button>
+  </div>
+  <div class="section-title">🌊 Part 1 — What Will Happen?</div>
+
+  <!-- Q1 -->
+  <div class="question-block">
+    <div class="q-header">
+      <div class="q-emoji">☀️</div>
+      <div style="flex:1">
+        <div class="q-title">1. Sunlit Zone — Oil Pollution</div>
+        <div class="q-text">Oil pollution affects the sunlit zone of the ocean.</div>
+        <div class="q-text" style="color:#ffca28;">What will happen if there is a big oil spill?</div>
+        <div class="vn">Chuyện gì sẽ xảy ra nếu có sự cố tràn dầu lớn?</div>
+      </div>
+      <button class="audio-btn" onclick="playAudio('part1/1.wav', this)">🔊</button>
+    </div>
+    <div class="answer-box">
+      <div class="ans-label">✅ Answer</div>
+      <div class="ans-text">If there is a big oil spill, many sea animals <span class="hl-will">will die</span>, and the water <span class="hl-will">will become</span> polluted.</div>
+      <div class="vn">Nếu có sự cố tràn dầu lớn, nhiều động vật biển sẽ chết và nước sẽ bị ô nhiễm.</div>
+      <button class="audio-btn" onclick="playAudio('part1/2.wav', this)">🔊</button>
+    </div>
+    <div class="explain-box">
+      <div class="exp-title">🔍 Giải thích</div>
+      <ul>
+        <li><span class="hl-if">If</span> + hiện tại (there is) → điều kiện xảy ra</li>
+        <li><span class="hl-will">will die / will become</span> → kết quả trong tương lai</li>
+        <li>🛢️ Dầu tràn chặn ánh sáng ☀️ → cá và san hô chết → phá hệ sinh thái</li>
+      </ul>
+    </div>
+    <!-- TRUE/FALSE -->
+    <div style="margin-top:14px;">
+      <div style="font-size:0.85rem; color:var(--yellow); font-weight:800; margin-bottom:8px;">🔍 True or False?</div>
+      <div class="tf-question">
+        <div class="tf-stmt"><button class="audio-btn" onclick="playAudio('part1/3.wav', this)">🔊</button> <span>An oil spill will help fish grow faster.</span>
+          <div class="vn">Tràn dầu sẽ giúp cá lớn nhanh hơn.</div>
+        </div>
+        <div class="tf-btns">
+          <button class="tf-btn true-btn" onclick="checkTF(this, false)">✅ True</button>
+          <button class="tf-btn false-btn" onclick="checkTF(this, true)">❌ False</button>
+        </div>
+        <div class="tf-feedback"></div>
+      </div>
+      <div class="tf-question">
+        <div class="tf-stmt"><button class="audio-btn" onclick="playAudio('part1/4.wav', this)">🔊</button><span>Oil spills will pollute the water.</span>
+          <div class="vn">Tràn dầu sẽ gây ô nhiễm nước.</div>
+        </div>
+        <div class="tf-btns">
+          <button class="tf-btn true-btn" onclick="checkTF(this, true)">✅ True</button>
+          <button class="tf-btn false-btn" onclick="checkTF(this, false)">❌ False</button>
+        </div>
+        <div class="tf-feedback"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="question-block">
+    <div class="q-header">
+      <div class="q-emoji">🌑</div>
+      <div style="flex:1">
+        <div class="q-title">2. Midnight Zone — Oxygen Levels</div>
+        <div class="q-text">Pollution affects oxygen levels in the midnight zone and creates areas with no oxygen. Animals live in this area.</div>
+        <div class="q-text" style="color:#ffca28;">What will happen to the animals?</div>
+        <div class="vn">Chuyện gì sẽ xảy ra với các loài động vật?</div>
+      </div>
+      <button class="audio-btn" onclick="playAudio('part1/5.wav', this)">🔊</button>
+    </div>
+    <div class="answer-box">
+      <div class="ans-label">✅ Answer</div>
+      <div class="ans-text">The animals <span class="hl-wont">won't</span> have enough oxygen, so they <span class="hl-will">will die</span> or <span class="hl-will">move</span> to other areas.</div>
+      <div class="vn">Các động vật sẽ không có đủ oxy, vì vậy chúng sẽ chết hoặc di chuyển đến khu vực khác.</div>
+      <button class="audio-btn" onclick="playAudio('part1/6.wav', this)">🔊</button>
+    </div>
+    <div class="explain-box">
+      <div class="exp-title">🔍 Giải thích</div>
+      <ul>
+        <li><span class="hl-wont">won't have</span> → thiếu oxy trong tương lai</li>
+        <li><span class="hl-will">will die / will move</span> → hai kết quả có thể xảy ra</li>
+        <li>Không có oxy → không thể sống</li>
+      </ul>
+    </div>
+    <div style="margin-top:14px;">
+      <div style="font-size:0.85rem; color:var(--yellow); font-weight:800; margin-bottom:8px;">🔍 True or False?</div>
+      <div class="tf-question">
+        <div class="tf-stmt"><button class="audio-btn" onclick="playAudio('part1/7.wav', this)">🔊</button><span>Animals in the midnight zone will have plenty of oxygen.</span>
+          <div class="vn">Các động vật ở vùng tối sẽ có nhiều oxy.</div>
+        </div>
+        <div class="tf-btns">
+          <button class="tf-btn true-btn" onclick="checkTF(this, false)">✅ True</button>
+          <button class="tf-btn false-btn" onclick="checkTF(this, true)">❌ False</button>
+        </div>
+        <div class="tf-feedback"></div>
+      </div>
+      <div class="tf-question">
+        <div class="tf-stmt"><button class="audio-btn" onclick="playAudio('part1/8.wav', this)">🔊</button><span>Some animals will move to other areas to survive.</span>
+          <div class="vn">Một số động vật sẽ di chuyển đến khu vực khác để sống sót.</div>
+        </div>
+        <div class="tf-btns">
+          <button class="tf-btn true-btn" onclick="checkTF(this, true)">✅ True</button>
+          <button class="tf-btn false-btn" onclick="checkTF(this, false)">❌ False</button>
+        </div>
+        <div class="tf-feedback"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="question-block">
+    <div class="q-header">
+      <div class="q-emoji">🐟</div>
+      <div style="flex:1">
+        <div class="q-title">3. No More Fish</div>
+        <div class="q-text">Imagine there are no more fish in the ocean.</div>
+        <div class="q-text" style="color:#ffca28;">What will happen if there are no more fish?</div>
+        <div class="vn">Chuyện gì sẽ xảy ra nếu không còn cá nữa?</div>
+      </div>
+      <button class="audio-btn" onclick="playAudio('part1/9.wav', this)">🔊</button>
+    </div>
+    <div class="answer-box">
+      <div class="ans-label">✅ Answer</div>
+      <div class="ans-text">If there are no more fish, the ocean ecosystem <span class="hl-will">will be</span> unbalanced, and many animals <span class="hl-will">will die</span>.</div>
+      <div class="vn">Nếu không còn cá nữa, hệ sinh thái đại dương sẽ mất cân bằng và nhiều động vật sẽ chết.</div>
+      <button class="audio-btn" onclick="playAudio('part1/10.wav', this)">🔊</button>
+    </div>
+    <div class="explain-box">
+      <div class="exp-title">🔍 Giải thích</div>
+      <ul>
+        <li>Cá là phần quan trọng của chuỗi thức ăn 🔗</li>
+        <li>Không có cá → hệ sinh thái mất cân bằng</li>
+        <li>Cấu trúc: <span class="hl-if">If</span> + hiện tại → <span class="hl-will">will</span> + V</li>
+      </ul>
+    </div>
+    <div style="margin-top:14px;">
+      <div style="font-size:0.85rem; color:var(--yellow); font-weight:800; margin-bottom:8px;">🔍 True or False?</div>
+      <div class="tf-question">
+        <div class="tf-stmt"><button class="audio-btn" onclick="playAudio('part1/11.wav', this)">🔊</button><span>If there are no more fish, the ocean will be in balance.</span>
+          <div class="vn">Nếu không còn cá, đại dương sẽ cân bằng.</div>
+        </div>
+        <div class="tf-btns">
+          <button class="tf-btn true-btn" onclick="checkTF(this, false)">✅ True</button>
+          <button class="tf-btn false-btn" onclick="checkTF(this, true)">❌ False</button>
+        </div>
+        <div class="tf-feedback"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="question-block">
+    <div class="q-header">
+      <div class="q-emoji">🎣</div>
+      <div style="flex:1">
+        <div class="q-title">4. Overfishing</div>
+        <div class="q-text">In some places, fishing catches too many fish.</div>
+        <div class="q-text" style="color:#ffca28;">What will happen if overfishing happens for a long time?</div>
+        <div class="vn">Chuyện gì sẽ xảy ra nếu đánh bắt quá mức diễn ra trong thời gian dài?</div>
+      </div>
+      <button class="audio-btn" onclick="playAudio('part1/12.wav', this)">🔊</button>
+    </div>
+    <div class="answer-box">
+      <div class="ans-label">✅ Answer</div>
+      <div class="ans-text">If overfishing happens for a long time, fish populations <span class="hl-will">will decrease</span>, and some species <span class="hl-will">will become</span> extinct.</div>
+      <div class="vn">Nếu đánh bắt quá mức diễn ra lâu dài, quần thể cá sẽ giảm và một số loài sẽ tuyệt chủng.</div>
+      <button class="audio-btn" onclick="playAudio('part1/13.wav', this)">🔊</button>
+    </div>
+    <div class="explain-box">
+      <div class="exp-title">🔍 Giải thích</div>
+      <ul>
+        <li><span class="hl-will">will decrease</span> = sẽ giảm</li>
+        <li><span class="hl-will">will become extinct</span> = sẽ tuyệt chủng</li>
+        <li>Đánh bắt quá mức → cá không kịp sinh sản 🐟</li>
+      </ul>
+    </div>
+    <div style="margin-top:14px;">
+      <div style="font-size:0.85rem; color:var(--yellow); font-weight:800; margin-bottom:8px;">🔍 True or False?</div>
+      <div class="tf-question">
+        <div class="tf-stmt"><button class="audio-btn" onclick="playAudio('part1/14.wav', this)">🔊</button><span>Overfishing will help fish populations grow.</span>
+          <div class="vn">Đánh bắt quá mức sẽ giúp quần thể cá tăng trưởng.</div>
+        </div>
+        <div class="tf-btns">
+          <button class="tf-btn true-btn" onclick="checkTF(this, false)">✅ True</button>
+          <button class="tf-btn false-btn" onclick="checkTF(this, true)">❌ False</button>
+        </div>
+        <div class="tf-feedback"></div>
+      </div>
+      <div class="tf-question">
+        <div class="tf-stmt"><button class="audio-btn" onclick="playAudio('part1/15.wav', this)">🔊</button><span>Some fish species will become extinct because of overfishing.</span>
+          <div class="vn">Một số loài cá sẽ tuyệt chủng vì đánh bắt quá mức.</div>
+        </div>
+        <div class="tf-btns">
+          <button class="tf-btn true-btn" onclick="checkTF(this, true)">✅ True</button>
+          <button class="tf-btn false-btn" onclick="checkTF(this, false)">❌ False</button>
+        </div>
+        <div class="tf-feedback"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUMMARY Part 1 -->
+  <div class="summary-box">
+    <h3>🔥 Tổng kết — First Conditional</h3>
+    <p style="font-size:0.9rem; color:#b3d9f7; margin-bottom:12px;">Đây là câu điều kiện loại 1 (first conditional) — nói về điều có thể xảy ra trong tương lai.</p>
+    <div class="cond-formula">
+      <span class="cond">If + S + V (hiện tại)</span> , <span class="result">S + will + V</span>
+    </div>
+    <div style="margin-top:10px; font-size:0.9rem; color:#b3d9f7;">
+      <strong style="color:#a5d6a7;">✅ Examples:</strong><br>
+      <div style="margin-top:6px;">• <span class="hl-if">If</span> there <span class="hl-if">is</span> a big oil spill, sea animals <span class="hl-will">will die</span>.</div>
+      <div>• <span class="hl-if">If</span> overfishing <span class="hl-if">happens</span>, fish <span class="hl-will">will become</span> extinct.</div>
+      <div>• <span class="hl-if">If</span> there <span class="hl-if">are</span> no more fish, the ecosystem <span class="hl-will">will be</span> unbalanced.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PART 2 ===================== -->
+<div class="tab-panel" id="p2">
+  <div class="vn-toggle-bar">
+    <button class="vn-btn" onclick="toggleVN(this, 'p2')">🇻🇳 Tiếng Việt</button>
+  </div>
+  <div class="section-title">🏙️ Part 2 — Future Predictions</div>
+
+  <!-- Sentences -->
+  <div style="margin-bottom:20px;">
+    <div style="font-size:0.85rem; color:var(--yellow); font-weight:800; margin-bottom:10px;">📢 AFFIRMATIVE — Khẳng định</div>
+    <div class="sent-block">
+      <button class="audio-btn" onclick="playAudio('part2/1.wav', this)">🔊</button>
+      <div style="flex:1">
+        <div class="sent-text">In the future, people <span class="hl-will">will</span> live longer.</div>
+        <div class="vn">Trong tương lai, mọi người sẽ sống lâu hơn.</div>
+      </div>
+      <span class="sent-tag tag-pos">AFF</span>
+    </div>
+    <div class="sent-block">
+      <button class="audio-btn" onclick="playAudio('part2/2.wav', this)">🔊</button>
+      <div style="flex:1">
+        <div class="sent-text">In the future, we <span class="hl-wont">won't</span> use paper money.</div>
+        <div class="vn">Trong tương lai, chúng ta sẽ không dùng tiền giấy.</div>
+      </div>
+      <span class="sent-tag tag-neg">NEG</span>
+    </div>
+  </div>
+
+  <!-- Question forms -->
+  <div style="margin-bottom:20px;">
+    <div style="font-size:0.85rem; color:var(--yellow); font-weight:800; margin-bottom:10px;">❓ QUESTIONS — Câu hỏi</div>
+    <div class="sent-block">
+      <button class="audio-btn" onclick="playAudio('part2/3.wav', this)">🔊</button>
+      <div style="flex:1">
+        <div class="sent-text"><span class="hl-will">Where will</span> we live in the future?</div>
+        <div class="vn">Chúng ta sẽ sống ở đâu trong tương lai?</div>
+        <div style="margin-top:6px; font-size:0.9rem; color:#a5d6a7;">👉 We'll live in very big cities.</div>
+        <div class="vn" style="font-size:0.85rem;">→ Chúng ta sẽ sống ở những thành phố rất lớn.</div>
+        <div style="font-size:0.9rem; color:#ef9a9a;">👉 We <span class="hl-wont">won't</span> live in small towns.</div>
+        <div class="vn" style="font-size:0.85rem;">→ Chúng ta sẽ không sống ở thị trấn nhỏ.</div>
+      </div>
+      <span class="sent-tag tag-q">Q</span>
+    </div>
+    <div class="sent-block">
+      <button class="audio-btn" onclick="playAudio('part2/4.wav', this)">🔊</button>
+      <div style="flex:1">
+        <div class="sent-text"><span class="hl-will">Will</span> people live longer?</div>
+        <div class="vn">Mọi người có sống lâu hơn không?</div>
+        <div style="margin-top:6px; font-size:0.9rem; color:#a5d6a7;">✅ Yes, they <span class="hl-will">will</span>.</div>
+        <div style="font-size:0.9rem; color:#ef9a9a;">❌ No, they <span class="hl-wont">won't</span>.</div>
+      </div>
+      <span class="sent-tag tag-q">Q</span>
+    </div>
+  </div>
+
+  <!-- MAYBE -->
+  <div class="grammar-box">
+    <h3>🤔 Maybe — Không chắc chắn 100%</h3>
+    <div style="font-size:0.9rem; color:#b3d9f7; margin-bottom:10px;">When you aren't 100% sure → use <strong style="color:#ffd54f;">maybe</strong></div>
+    <div class="sent-block" style="margin-bottom:0;">
+      <button class="audio-btn" onclick="playAudio('part2/5.wav', this)">🔊</button>
+      <div style="flex:1">
+        <div class="sent-text">In the future, will people live longer? <span style="color:#ffd54f; font-weight:800;">Maybe.</span></div>
+        <div class="vn">Trong tương lai, mọi người có sống lâu hơn không? Có thể.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PART 2 SUMMARY -->
+  <div class="summary-box" style="margin-top:20px;">
+    <h3>📋 Tổng kết Part 2</h3>
+    <div class="cond-formula" style="margin-bottom:8px;">
+      <span class="pos" style="color:#a5d6a7;">S + will + V</span> → <span style="color:#fff;">Affirmative</span>
+    </div>
+    <div class="cond-formula" style="margin-bottom:8px;">
+      <span style="color:#ef9a9a;">S + won't + V</span> → <span style="color:#fff;">Negative</span>
+    </div>
+    <div class="cond-formula" style="margin-bottom:8px;">
+      <span style="color:#ce93d8;">Will + S + V?</span> → <span style="color:#a5d6a7;">Yes, S will</span> / <span style="color:#ef9a9a;">No, S won't</span>
+    </div>
+    <div style="margin-top:10px; font-size:0.9rem; color:#ffd54f;">
+      💡 <strong>Maybe</strong> = Có thể → dùng khi không chắc chắn 100%
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PART 3 ===================== -->
+<div class="tab-panel" id="p3">
+  <div class="vn-toggle-bar">
+    <button class="vn-btn" onclick="toggleVN(this, 'p3')">🇻🇳 Tiếng Việt</button>
+  </div>
+  <div class="section-title">✏️ Part 3 — Fill in the Blanks</div>
+  <p style="font-size:0.9rem; color:var(--ocean-sky); margin-bottom:16px;">Complete the questions and answers. Use <strong>will / won't</strong> and the words in brackets.</p>
+
+  <!-- Q1 -->
+  <div class="fill-block">
+    <div class="q-header" style="margin-bottom:8px;">
+      <button class="audio-btn" onclick="playAudio('part3/1.wav', this)">🔊</button>
+      <div style="font-weight:800; color:var(--ocean-sky);">Question 1</div>
+    </div>
+    <div class="fill-hint">💡 Hint: Will … people … live / under the ocean</div>
+    <div class="fill-sentence">
+      <span class="blank" id="f1a">Will</span> people <span class="blank" id="f1b">live</span> under the ocean in the future? — <span class="blank" id="f1c">Maybe.</span>
+    </div>
+    <div class="vn">Mọi người có sống dưới đại dương trong tương lai không? — Có thể.</div>
+    <button class="check-btn" onclick="revealFill('f1a','Will','f1b','live','f1c','Maybe.')">👁️ Show Answer</button>
+  </div>
+
+  <!-- Q2 -->
+  <div class="fill-block">
+    <div class="q-header" style="margin-bottom:8px;">
+      <button class="audio-btn" onclick="playAudio('part3/2.wav', this)">🔊</button>
+      <div style="font-weight:800; color:var(--ocean-sky);">Question 2</div>
+    </div>
+    <div class="fill-hint">💡 Hint: Will … children … study at school / 10 years</div>
+    <div class="fill-sentence">
+      <span class="blank" id="f2a">Will</span> children <span class="blank" id="f2b">study at school</span> in 10 years? — <span class="blank" id="f2c">Yes, they will.</span>
+    </div>
+    <div class="vn">Trẻ em có học ở trường trong 10 năm nữa không? — Có.</div>
+    <button class="check-btn" onclick="revealFill('f2a','Will','f2b','study at school','f2c','Yes, they will.')">👁️ Show Answer</button>
+  </div>
+
+  <!-- Q3 -->
+  <div class="fill-block">
+    <div class="q-header" style="margin-bottom:8px;">
+      <button class="audio-btn" onclick="playAudio('part3/3.wav', this)">🔊</button>
+      <div style="font-weight:800; color:var(--ocean-sky);">Question 3</div>
+    </div>
+    <div class="fill-hint">💡 Hint: Will … we … go to the movies / the future</div>
+    <div class="fill-sentence">
+      <span class="blank" id="f3a">Will</span> we <span class="blank" id="f3b">go to the movies</span> in the future? — <span class="blank" id="f3c">Yes, we will.</span>
+    </div>
+    <div class="vn">Chúng ta có đi xem phim trong tương lai không? — Có.</div>
+    <button class="check-btn" onclick="revealFill('f3a','Will','f3b','go to the movies','f3c','Yes, we will.')">👁️ Show Answer</button>
+  </div>
+</div>
+
+<!-- ===================== PART 4 ===================== -->
+<div class="tab-panel" id="p4">
+  <div class="vn-toggle-bar">
+    <button class="vn-btn" onclick="toggleVN(this, 'p4')">🇻🇳 Tiếng Việt</button>
+  </div>
+  <div class="section-title">💬 Part 4 — Ken & Misa's Conversation</div>
+  <p style="font-size:0.9rem; color:var(--ocean-sky); margin-bottom:16px;">Listen to Ken and Misa talk about life in 20 years.</p>
+
+  <div class="dialogue-block">
+
+  <div class="bubble-row">
+    <div class="bubble-msg bubble-ken">
+      <div class="speaker">👦 Ken</div>
+      <div class="content">
+        How do you think our lives <span class="hl-will">will be</span> in 20 years?
+      </div>
+      <div class="vn">Bạn nghĩ cuộc sống của chúng ta sẽ như thế nào trong 20 năm nữa?</div>
+    </div>
+    <button class="audio-btn" onclick="playAudio('part4/1.wav', this)">🔊</button>
+  </div>
+
+  <div class="bubble-row right">
+    <div class="bubble-msg bubble-misa">
+      <div class="speaker">👧 Misa</div>
+      <div class="content">
+        I think that people <span class="hl-will">will</span> have computers in their bodies.
+      </div>
+      <div class="vn">Tôi nghĩ rằng mọi người sẽ có máy tính trong cơ thể.</div>
+    </div>
+    <button class="audio-btn" onclick="playAudio('part4/2.wav', this)">🔊</button>
+  </div>
+
+  <!-- FIXED BLOCK -->
+  <div class="bubble-row">
+    <div class="bubble-msg bubble-ken">
+      <div class="speaker">👦 Ken</div>
+      <div class="content">
+        Really? I don't think so.<br>
+        That <span class="hl-wont">won't</span> be possible.<br>
+        But there <span class="hl-will">will</span> be many people in the world.<br>
+        So, families <span class="hl-will">will</span> live in one house — grandparents, cousins, kids, everyone in the same house.
+      </div>
+      <div class="vn">
+        Thật sao? Tôi không nghĩ vậy. Điều đó sẽ không thể xảy ra. Nhưng sẽ có rất nhiều người trên thế giới. Vì vậy, các gia đình sẽ sống trong một ngôi nhà — ông bà, anh chị em họ, trẻ em, tất cả mọi người trong cùng một ngôi nhà.
+      </div>
+    </div>
+    <button class="audio-btn" onclick="playAudio('part4/3.wav', this)">🔊</button>
+  </div>
+
+  <div class="bubble-row right">
+    <div class="bubble-msg bubble-misa">
+      <div class="speaker">👧 Misa</div>
+      <div class="content">
+        I agree. And there <span class="hl-wont">won't</span> be enough resources, so people <span class="hl-wont">won't</span> have much food.
+      </div>
+      <div class="vn">Tôi đồng ý. Và sẽ không có đủ tài nguyên, vì vậy mọi người sẽ không có nhiều thức ăn.</div>
+    </div>
+    <button class="audio-btn" onclick="playAudio('part4/4.wav', this)">🔊</button>
+  </div>
+
+  <div class="bubble-row">
+    <div class="bubble-msg bubble-ken">
+      <div class="speaker">👦 Ken</div>
+      <div class="content">
+        I don't agree with that. I think we'll have enough food, but we <span class="hl-wont">won't</span> have enough water because the oceans <span class="hl-will">will</span> be full of oil spills and garbage.
+      </div>
+      <div class="vn">Tôi không đồng ý với điều đó. Tôi nghĩ chúng ta sẽ có đủ thức ăn, nhưng chúng ta sẽ không có đủ nước vì đại dương sẽ đầy tràn dầu và rác.</div>
+    </div>
+    <button class="audio-btn" onclick="playAudio('part4/5.wav', this)">🔊</button>
+  </div>
+
+  <div class="bubble-row right">
+    <div class="bubble-msg bubble-misa">
+      <div class="speaker">👧 Misa</div>
+      <div class="content">
+        No way. Of course, we'll have water. And another thing, people <span class="hl-wont">won't</span> have colds or feel sick anymore because we'll have better medicines.
+      </div>
+      <div class="vn">Không đời nào. Tất nhiên chúng ta sẽ có nước. Và một điều nữa, mọi người sẽ không bị cảm lạnh hoặc ốm nữa vì chúng ta sẽ có thuốc tốt hơn.</div>
+    </div>
+    <button class="audio-btn" onclick="playAudio('part4/6.wav', this)">🔊</button>
+  </div>
+
+  <div class="bubble-row">
+    <div class="bubble-msg bubble-ken">
+      <div class="speaker">👦 Ken</div>
+      <div class="content">
+        Wow. Just imagine — we'll never be sick again!
+      </div>
+      <div class="vn">Wow. Chỉ cần tưởng tượng — chúng ta sẽ không bao giờ bị ốm nữa!</div>
+    </div>
+    <button class="audio-btn" onclick="playAudio('part4/7.wav', this)">🔊</button>
+  </div>
+
+</div>
+  <!-- COMPREHENSION -->
+  <div style="margin-top:24px;">
+    <div style="font-size:0.85rem; color:var(--yellow); font-weight:800; margin-bottom:12px;">✅ True or False? Check your understanding!</div>
+    <div class="tf-question">
+      <div class="tf-stmt"><span>Misa thinks people will have computers in their bodies.</span>
+        <div class="vn">Misa nghĩ mọi người sẽ có máy tính trong cơ thể.</div>
+      </div>
+      <div class="tf-btns">
+        <button class="tf-btn true-btn" onclick="checkTF(this, true)">✅ True</button>
+        <button class="tf-btn false-btn" onclick="checkTF(this, false)">❌ False</button>
+      </div>
+      <div class="tf-feedback"></div>
+    </div>
+    <div class="tf-question">
+      <div class="tf-stmt"><span>Ken agrees that people won't have food in the future.</span>
+        <div class="vn">Ken đồng ý rằng mọi người sẽ không có thức ăn trong tương lai.</div>
+      </div>
+      <div class="tf-btns">
+        <button class="tf-btn true-btn" onclick="checkTF(this, false)">✅ True</button>
+        <button class="tf-btn false-btn" onclick="checkTF(this, true)">❌ False</button>
+      </div>
+      <div class="tf-feedback"></div>
+    </div>
+    <div class="tf-question">
+      <div class="tf-stmt"><span>Ken thinks people won't have enough water because of pollution.</span>
+        <div class="vn">Ken nghĩ mọi người sẽ không có đủ nước vì ô nhiễm.</div>
+      </div>
+      <div class="tf-btns">
+        <button class="tf-btn true-btn" onclick="checkTF(this, true)">✅ True</button>
+        <button class="tf-btn false-btn" onclick="checkTF(this, false)">❌ False</button>
+      </div>
+      <div class="tf-feedback"></div>
+    </div>
+    <div class="tf-question">
+      <div class="tf-stmt"><span>Misa says people will still feel sick because medicines won't improve.</span>
+        <div class="vn">Misa nói mọi người vẫn sẽ ốm vì thuốc sẽ không cải thiện.</div>
+      </div>
+      <div class="tf-btns">
+        <button class="tf-btn true-btn" onclick="checkTF(this, false)">✅ True</button>
+        <button class="tf-btn false-btn" onclick="checkTF(this, true)">❌ False</button>
+      </div>
+      <div class="tf-feedback"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PART 5 ===================== -->
+<div class="tab-panel" id="p5">
+  <div class="vn-toggle-bar">
+    <button class="vn-btn" onclick="toggleVN(this, 'p5')">🇻🇳 Tiếng Việt</button>
+  </div>
+  <div class="section-title">🎮 Part 5 — Game & Discussion</div>
+
+  <!-- BINGO -->
+  <div class="grammar-box" style="margin-bottom:20px;">
+    <h3>🎲 Bingo Game — Ocean Vocabulary</h3>
+    <p style="font-size:0.88rem; color:#b3d9f7; margin-bottom:14px;">
+      Click the cards to select them. Can you make a line of 4? 🌟
+      <span class="vn">Nhấp vào các thẻ để chọn. Bạn có thể tạo một hàng 4 thẻ không?</span>
+    </p>
+    <div class="bingo-grid" id="bingoGrid">
+
+  <div class="bingo-card" onclick="toggleBingo(this)" data-word="plastic">
+    <img src="images/plastic.jpg" class="b-img">
+    <div class="b-name">Plastic</div>
+    <div class="b-vn">Nhựa</div>
+    <button class="audio-btn" onclick="playAudio('partD/1.wav', this)">🔊</button>
+  </div>
+
+  <div class="bingo-card" onclick="toggleBingo(this)" data-word="dolphin">
+    <img src="images/dolphin.jpg" class="b-img">
+    <div class="b-name">Dolphin</div>
+    <div class="b-vn">Cá heo</div>
+    <button class="audio-btn" onclick="playAudio('partD/2.wav', this)">🔊</button>
+  </div>
+
+  <div class="bingo-card" onclick="toggleBingo(this)" data-word="fish">
+    <img src="images/fish.jpg" class="b-img">
+    <div class="b-name">Fish</div>
+    <div class="b-vn">Cá</div>
+    <button class="audio-btn" onclick="playAudio('partD/3.wav', this)">🔊</button>
+  </div>
+
+  <div class="bingo-card" onclick="toggleBingo(this)" data-word="garbage">
+    <img src="images/garbage.jpg" class="b-img">
+    <div class="b-name">Garbage</div>
+    <div class="b-vn">Rác</div>
+    <button class="audio-btn" onclick="playAudio('partD/4.wav', this)">🔊</button>
+  </div>
+
+  <div class="bingo-card" onclick="toggleBingo(this)" data-word="oilspill">
+    <img src="images/oilspill.jpg" class="b-img">
+    <div class="b-name">Oil Spill</div>
+    <div class="b-vn">Tràn dầu</div>
+    <button class="audio-btn" onclick="playAudio('partD/5.wav', this)">🔊</button>
+  </div>
+
+  <div class="bingo-card" onclick="toggleBingo(this)" data-word="octopus">
+    <img src="images/octopus.jpg" class="b-img">
+    <div class="b-name">Octopus</div>
+    <div class="b-vn">Bạch tuộc</div>
+    <button class="audio-btn" onclick="playAudio('partD/6.wav', this)">🔊</button>
+  </div>
+
+  <div class="bingo-card" onclick="toggleBingo(this)" data-word="shark">
+    <img src="images/shark.jpg" class="b-img">
+    <div class="b-name">Shark</div>
+    <div class="b-vn">Cá mập</div>
+    <button class="audio-btn" onclick="playAudio('partD/7.wav', this)">🔊</button>
+  </div>
+
+  <div class="bingo-card" onclick="toggleBingo(this)" data-word="seasponge">
+    <img src="images/seasponge.jpg" class="b-img">
+    <div class="b-name">Sea Sponge</div>
+    <div class="b-vn">Bọt biển</div>
+    <button class="audio-btn" onclick="playAudio('partD/8.wav', this)">🔊</button>
+  </div>
+
+  <div class="bingo-card" onclick="toggleBingo(this)" data-word="squid">
+    <img src="images/squid.jpg" class="b-img">
+    <div class="b-name">Squid</div>
+    <div class="b-vn">Mực ống</div>
+    <button class="audio-btn" onclick="playAudio('partD/9.wav', this)">🔊</button>
+  </div>
+
+  <div class="bingo-card" onclick="toggleBingo(this)" data-word="overfishing">
+    <img src="images/overfishing.jpg" class="b-img">
+    <div class="b-name">Overfishing</div>
+    <div class="b-vn">Đánh bắt quá mức</div>
+    <button class="audio-btn" onclick="playAudio('partD/10.wav', this)">🔊</button>
+  </div>
+
+  <div class="bingo-card" onclick="toggleBingo(this)" data-word="coral">
+    <img src="images/coral.jpg" class="b-img" height="60px">
+    <div class="b-name">Corals</div>
+    <div class="b-vn">San hô</div>
+    <button class="audio-btn" onclick="playAudio('partD/11.wav', this)">🔊</button>
+  </div>
+
+  <div class="bingo-card" onclick="toggleBingo(this)" data-word="plankton">
+    <img src="images/plankton.jpg" class="b-img" height="80px">
+    <div class="b-name">Plankton</div>
+    <div class="b-vn">Sinh vật phù du</div>
+    <button class="audio-btn" onclick="playAudio('partD/12.wav', this)">🔊</button>
+  </div>
+
+</div>
+    <div id="bingoMsg" style="text-align:center; font-family:'Fredoka One',cursive; font-size:1.2rem; color:var(--yellow); min-height:28px;"></div>
+  </div>
+
+  <!-- OCEAN FACTS -->
+  <div style="margin-bottom:20px;">
+    <div class="section-title" style="font-size:1.2rem;">🌊 Ocean Facts</div>
+    <div class="fact-grid">
+      <div class="fact-card">
+        <div class="fc-emoji">🐢🐋🦈</div>
+        <div class="fc-text">Turtles, whales, sharks, and many fish live in the sunlit zone.</div>
+        <div class="fc-vn">Rùa, cá voi, cá mập và nhiều loài cá sống ở vùng ánh sáng.</div>
+      </div>
+      <div class="fact-card">
+        <div class="fc-emoji">🦑</div>
+        <div class="fc-text">Squid live in the Twilight Zone.</div>
+        <div class="fc-vn">Mực ống sống ở vùng hoàng hôn (Twilight Zone).</div>
+      </div>
+      <div class="fact-card">
+        <div class="fc-emoji">🐋</div>
+        <div class="fc-text">Whales are described as being very big.</div>
+        <div class="fc-vn">Cá voi được mô tả là rất lớn.</div>
+      </div>
+      <div class="fact-card">
+        <div class="fc-emoji">🐙</div>
+        <div class="fc-text">The octopus has eight arms.</div>
+        <div class="fc-vn">Bạch tuộc có tám cánh tay.</div>
+      </div>
+      <div class="fact-card">
+        <div class="fc-emoji">🪸</div>
+        <div class="fc-text">Sea sponges are very pretty (some are pink!).</div>
+        <div class="fc-vn">Bọt biển rất đẹp (một số có màu hồng!).</div>
+      </div>
+      <div class="fact-card">
+        <div class="fc-emoji">🌿</div>
+        <div class="fc-text">Food is biodegradable. Don't throw garbage in the ocean!</div>
+        <div class="fc-vn">Thức ăn có thể phân hủy sinh học. Đừng vứt rác xuống biển!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DISCUSSION -->
+  <div class="section-title" style="font-size:1.2rem;">💬 Discussion Questions</div>
+
+  <div class="discussion-box">
+    <h4>🌊 Question 1: What will happen to the oceans in the future?</h4>
+    <div class="vn">Chuyện gì sẽ xảy ra với đại dương trong tương lai?</div>
+    <button class="audio-btn" onclick="playAudio('part5/1.wav', this)" style="margin-top:8px;">🔊</button>
+    <button class="show-sample-btn" onclick="toggleSample(this)">💡 Show Sample Answers</button>
+    <div class="sample-answers">
+      <div class="sample-ans">🔴 The oceans <span class="hl-will">will be</span> more polluted if we don't stop throwing garbage.</div>
+      <div class="vn" style="font-size:0.85rem; color:#ffd54f; padding-left:8px;">Đại dương sẽ ô nhiễm hơn nếu chúng ta không ngừng vứt rác.</div>
+      <div class="sample-ans">🟡 Many fish <span class="hl-will">will disappear</span> because of overfishing.</div>
+      <div class="vn" style="font-size:0.85rem; color:#ffd54f; padding-left:8px;">Nhiều loài cá sẽ biến mất vì đánh bắt quá mức.</div>
+      <div class="sample-ans">🟢 I think the ocean <span class="hl-will">will be</span> cleaner if people recycle more.</div>
+      <div class="vn" style="font-size:0.85rem; color:#ffd54f; padding-left:8px;">Tôi nghĩ đại dương sẽ sạch hơn nếu mọi người tái chế nhiều hơn.</div>
+    </div>
+  </div>
+
+  <div class="discussion-box">
+    <h4>🛡️ Question 2: What will we do to protect the oceans?</h4>
+    <div class="vn">Chúng ta sẽ làm gì để bảo vệ đại dương?</div>
+    <button class="audio-btn" onclick="playAudio('part5/2.wav', this)" style="margin-top:8px;">🔊</button>
+    <button class="show-sample-btn" onclick="toggleSample(this)">💡 Show Sample Answers</button>
+    <div class="sample-answers">
+      <div class="sample-ans">♻️ We <span class="hl-will">will</span> stop using plastic bags.</div>
+      <div class="vn" style="font-size:0.85rem; color:#ffd54f; padding-left:8px;">Chúng ta sẽ ngừng sử dụng túi nhựa.</div>
+      <div class="sample-ans">🚫 We <span class="hl-wont">won't</span> throw garbage into the ocean.</div>
+      <div class="vn" style="font-size:0.85rem; color:#ffd54f; padding-left:8px;">Chúng ta sẽ không vứt rác xuống đại dương.</div>
+      <div class="sample-ans">🐟 We <span class="hl-will">will</span> protect fish by not overfishing.</div>
+      <div class="vn" style="font-size:0.85rem; color:#ffd54f; padding-left:8px;">Chúng ta sẽ bảo vệ cá bằng cách không đánh bắt quá mức.</div>
+      <div class="sample-ans">🌊 We <span class="hl-will">will</span> clean the beaches every month.</div>
+      <div class="vn" style="font-size:0.85rem; color:#ffd54f; padding-left:8px;">Chúng ta sẽ dọn sạch bãi biển mỗi tháng.</div>
+    </div>
+  </div>
+
+  <!-- INSTRUCTIONS -->
+  <div class="grammar-box" style="margin-top:16px;">
+    <h3>📖 Activity Instructions</h3>
+    <p style="font-size:0.9rem; color:#b3d9f7; line-height:1.7;">
+      <strong style="color:#ffd54f;">Activity 2 — Bingo:</strong> Cut out 7 pictures and the bingo card from the back of the book. Listen and play. Mark the pictures you hear. Get 4 in a row to win! 🎉
+    </p>
+    <div class="vn" style="margin-top:6px;">
+      Hoạt động 2 — Bingo: Cắt ra 7 hình ảnh và thẻ bingo từ phía sau sách. Nghe và chơi. Đánh dấu các hình bạn nghe. Được 4 ô liên tiếp là thắng! 🎉
+    </div>
+    <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:6px;">
+      <span class="fact-tag">🛍️ plastic</span>
+      <span class="fact-tag">🐬 dolphin</span>
+      <span class="fact-tag">🐠 fish</span>
+      <span class="fact-tag">🗑️ garbage</span>
+      <span class="fact-tag">🛢️ oil spill</span>
+      <span class="fact-tag">🐙 octopus</span>
+      <span class="fact-tag">🦈 shark</span>
+      <span class="fact-tag">🪸 sea sponge</span>
+      <span class="fact-tag">🦑 squid</span>
+      <span class="fact-tag">🎣 overfishing</span>
+      <span class="fact-tag">🪨 corals</span>
+      <span class="fact-tag">🦠 plankton</span>
+    </div>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<script>
+// ---- BUBBLES ----
+(function(){
+  const bg = document.getElementById('oceanBg');
+  for(let i=0;i<18;i++){
+    const b=document.createElement('div');
+    b.className='bubble';
+    const s=Math.random()*60+10;
+    b.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;animation-duration:${Math.random()*15+8}s;animation-delay:${Math.random()*10}s;`;
+    bg.appendChild(b);
+  }
+  for(let i=0;i<4;i++){
+    const w=document.createElement('div');
+    w.className='wave-line';
+    w.style.cssText=`top:${20+i*22}%;animation-duration:${7+i*3}s;opacity:${0.3-i*0.05};`;
+    bg.appendChild(w);
+  }
+})();
+
+// ---- TABS ----
+function switchTab(id){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const idx={'p0':0,'p1':1,'p2':2,'p3':3,'p4':4,'p5':5};
+  document.querySelectorAll('.tab-btn')[idx[id]].classList.add('active');
+}
+
+// ---- VN TOGGLE ----
+function toggleVN(btn, panelId){
+  const panel = document.getElementById(panelId);
+  const on = panel.classList.toggle('show-vn');
+  btn.classList.toggle('on', on);
+  btn.textContent = on ? '🇻🇳 Ẩn Tiếng Việt' : '🇻🇳 Tiếng Việt';
+}
+
+// ---- AUDIO ----
+let currentAudio = null;
+let currentBtn = null;
+function playAudio(src, btn){
+  if(currentAudio && !currentAudio.ended){
+    currentAudio.pause();
+    if(currentBtn) currentBtn.classList.remove('playing');
+    if(currentBtn === btn){ currentAudio=null; currentBtn=null; return; }
+  }
+  const audio = new Audio(src);
+  // fallback to TTS if file fails
+  audio.onerror = function(){
+    const text = btn.closest('.sent-block, .example-row, .q-header, .fill-block, .tf-stmt, .bubble-msg, .discussion-box, .answer-box')?.textContent?.replace(/[\n\t]+/g,' ').trim().slice(0,200) || '';
+    speakText(text, btn);
+  };
+  audio.onended = () => { btn.classList.remove('playing'); currentAudio=null; currentBtn=null; };
+  audio.play().then(()=>{
+    btn.classList.add('playing');
+    currentAudio=audio; currentBtn=btn;
+  }).catch(()=>{
+    const el = btn.closest('.sent-block, .example-row, .q-header, .fill-block, .tf-stmt, .bubble-msg, .discussion-box, .answer-box');
+    const text = el ? [...el.querySelectorAll('.sent-text, .ex-text, .q-text, .ans-text, .fill-sentence, .bubble-msg')].map(e=>e.textContent).join(' ').slice(0,200) : '';
+    speakText(text, btn);
+  });
+}
+
+function speakText(text, btn){
+  if(!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const ut = new SpeechSynthesisUtterance(text);
+  ut.lang = 'en-US'; ut.rate = 0.85; ut.pitch = 1;
+  ut.onstart = () => { btn.classList.add('playing'); currentBtn=btn; };
+  ut.onend = () => { btn.classList.remove('playing'); currentBtn=null; };
+  window.speechSynthesis.speak(ut);
+}
+
+// ---- TRUE / FALSE ----
+function checkTF(btn, isCorrect){
+  const block = btn.closest('.tf-question');
+  const feedback = block.querySelector('.tf-feedback');
+  block.querySelectorAll('.tf-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  if(isCorrect){
+    feedback.textContent = '✅ Correct! Well done! 🎉';
+    feedback.className = 'tf-feedback correct';
+  } else {
+    feedback.textContent = '❌ Not quite. Try again! 💪';
+    feedback.className = 'tf-feedback wrong';
+  }
+}
+
+// ---- FILL REVEAL ----
+function revealFill(id1, v1, id2, v2, id3, v3){
+  const el1=document.getElementById(id1);
+  const el2=document.getElementById(id2);
+  const el3=document.getElementById(id3);
+  if(el1){ el1.textContent=v1; el1.style.color='#a5d6a7'; el1.style.borderColor='#a5d6a7'; }
+  if(el2){ el2.textContent=v2; el2.style.color='#a5d6a7'; el2.style.borderColor='#a5d6a7'; }
+  if(el3){ el3.textContent=v3; el3.style.color='#a5d6a7'; el3.style.borderColor='#a5d6a7'; }
+}
+
+// ---- BINGO ----
+function toggleBingo(card){
+  card.classList.toggle('selected');
+  checkBingo();
+}
+
+function checkBingo(){
+  const grid = document.getElementById('bingoGrid');
+  const cards = grid.querySelectorAll('.bingo-card');
+  const sel = [];
+  cards.forEach((c,i)=>{ if(c.classList.contains('selected')) sel.push(i); });
+  // rows of 4: 0-3, 4-7, 8-11; cols: 0,4,8; 1,5,9; 2,6,10; 3,7,11; diags: 0,5,10; 2,5,8 (approx)
+  const lines=[[0,1,2,3],[4,5,6,7],[8,9,10,11],[0,4,8],[1,5,9],[2,6,10],[3,7,11],[0,5,10],[2,5,8]];
+  const msg=document.getElementById('bingoMsg');
+  for(const line of lines){
+    if(line.every(i=>sel.includes(i))){
+      msg.textContent='🎉 BINGO! Excellent! 🌟';
+      return;
+    }
+  }
+  msg.textContent = sel.length>=4 ? `${sel.length} selected — keep going!` : '';
+}
+
+// ---- SAMPLE ANSWERS ----
+function toggleSample(btn){
+  const box = btn.closest('.discussion-box');
+  const on = box.classList.toggle('show-sample');
+  btn.textContent = on ? '💡 Hide Sample Answers' : '💡 Show Sample Answers';
+}
+</script>
+</body>
+</html>
